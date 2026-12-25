@@ -384,7 +384,7 @@
     <string name="lock_screen_player_permission">اجازهٔ دسترسی</string>
     <string name="lock_screen_player_permission_subtitle">برای نمایش هنگام خاموش شدن صفحه، به مجوز «نمایش روی برنامه‌های دیگر» نیاز دارد</string>
     <string name="lock_screen_flashlight">چراغ‌قوه</string>
-    <string name="lock_screen_open_app">باز کردن BitChord</string>
+    <string name="lock_screen_open_app">باز کردن MusickaPH</string>
     <string name="lock_screen">صفحهٔ قفل</string>
     <string name="lock_screen_footer">پخش‌کننده به‌جای جایگزین کردن صفحهٔ قفل گوشی، روی آن قرار می‌گیرد، بنابراین پین، الگو و اثر انگشت شما همچنان از گوشی محافظت می‌کنند. برای رسیدن به آن، به بالا بکشید یا «بازگشت» را بزنید.</string>
     <string name="lock_screen_when_paused">نمایش هنگام توقف</string>
@@ -397,7 +397,7 @@
     <string name="lock_screen_animated_artwork_subtitle">Canvas و جلدهای متحرک را روی صفحهٔ قفل پخش می‌کند. Spotify Canvas کل صفحه را پر می‌کند</string>
     <string name="lock_screen_tall_artwork">جلد بلند</string>
     <string name="lock_screen_tall_artwork_subtitle">جلدهای ثابت را به‌جای مربع، در قاب بلند ۳:۴ برش می‌دهد</string>
-    <string name="lock_screen_quick_actions">دکمه‌های چراغ‌قوه و BitChord</string>
+    <string name="lock_screen_quick_actions">دکمه‌های چراغ‌قوه و MusickaPH</string>
     <string name="lock_screen_quick_actions_subtitle">دو دکمهٔ گرد زیر پخش‌کننده: چراغ‌قوه، و دکمه‌ای که قفل را باز می‌کند و برنامه را باز می‌کند</string>
     <string name="lock_screen_keep_awake">روشن نگه داشتن صفحه</string>
     <string name="lock_screen_keep_awake_subtitle">تا وقتی پخش‌کننده نمایش داده می‌شود، از خاموش شدن صفحه جلوگیری می‌کند. باتری بیشتری مصرف می‌کند</string>
@@ -575,7 +575,7 @@
     <string name="shared_link">پیوند اشتراک‌گذاری‌شده</string>
     <string name="opened_file">فایل بازشده</string>
     <string name="radio_started">رادیوی %1$s شروع شد</string>
-    <string name="saved_to_bitchord_folder">در Music/BitChord ذخیره شد</string>
+    <string name="saved_to_bitchord_folder">در Music/MusickaPH ذخیره شد</string>
     <string name="nothing_downloading">چیزی در حال دانلود نیست</string>
     <string name="nothing_to_explore">در حال حاضر چیزی برای کاوش نیست</string>
     <string name="no_youtube_music_results">نتیجه‌ای از یوتیوب موزیک یافت نشد</string>
@@ -1518,16 +1518,16 @@
     <string name="connect_pair_decline">فعلاً نه</string>
     <string name="connect_playing_on">در حال پخش روی %1$s</string>
     <string name="connect_to_pc">اتصال به رایانه</string>
-    <string name="connect_subtitle">پخش در BitChord دسکتاپ از طریق Wi-Fi، هات‌اسپات یا USB</string>
+    <string name="connect_subtitle">پخش در MusickaPH دسکتاپ از طریق Wi-Fi، هات‌اسپات یا USB</string>
     <string name="connect_off">خاموش</string>
     <string name="connect_connected_to">متصل به %1$s</string>
     <string name="connect_paired_count">%1$d جفت‌شده</string>
     <string name="connect_visible">قابل مشاهده برای رایانه</string>
-    <string name="connect_visible_subtitle">به BitChord روی رایانه‌ای در این شبکه اجازه می‌دهد این گوشی را پیدا کند. فقط رایانه‌های جفت‌شده می‌توانند آن را کنترل کنند.</string>
+    <string name="connect_visible_subtitle">به MusickaPH روی رایانه‌ای در این شبکه اجازه می‌دهد این گوشی را پیدا کند. فقط رایانه‌های جفت‌شده می‌توانند آن را کنترل کنند.</string>
     <string name="connect_this_phone">نام</string>
     <string name="connect_your_pcs">رایانه‌های شما</string>
     <string name="connect_no_pcs">هنوز رایانه‌ای جفت نشده است</string>
-    <string name="connect_how_to_pair">در رایانه، BitChord → Devices → Pair a phone را باز کنید و سپس کد را اینجا بپذیرید.</string>
+    <string name="connect_how_to_pair">در رایانه، MusickaPH → Devices → Pair a phone را باز کنید و سپس کد را اینجا بپذیرید.</string>
     <string name="connect_peer_connected">متصل</string>
     <string name="connect_peer_playing">در حال پخش %1$s</string>
     <string name="connect_peer_away">در این شبکه نیست</string>
@@ -1541,6 +1541,6 @@
     <string name="connect_footer">در همان شبکهٔ Wi-Fi یا اترنت، روی هات‌اسپات این گوشی و از طریق اشتراک اینترنت USB کار می‌کند. رایانهٔ جفت‌شده خودش دوباره وصل می‌شود، حتی پس از راه‌اندازی مجدد یا تغییر نشانی IP.</string>
     <string name="smart_track_buffering">بافر هوشمند آهنگ</string>
     <string name="smart_track_buffering_subtitle">ذخیره موقت کل آهنگ برای جلوگیری از قطع پخش. فضای ذخیره‌سازی و داده بیشتری مصرف می‌کند</string>
-    <string name="connect_download_pc">دانلود BitChord برای رایانه</string>
+    <string name="connect_download_pc">دانلود MusickaPH برای رایانه</string>
     <string name="connect_download_pc_subtitle">برنامهٔ دسکتاپ، رایگان در GitHub</string>
 </resources>

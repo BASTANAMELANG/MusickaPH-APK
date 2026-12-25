@@ -2,21 +2,21 @@
 # only a trusted controller such as Android Auto may bind the library session, so the generator
 # can't record it. Without these rules the car path is only precompiled while a blanket
 # wildcard profile is in place.
-HSPLcom/music/bitchord/playback/PlaybackService$MediaLibraryCallback;->**(**)**
-HSPLcom/music/bitchord/playback/PlaybackService$MediaLibraryCallback$*;->**(**)**
-HSPLcom/music/bitchord/playback/CarArtwork;->**(**)**
-HSPLcom/music/bitchord/playback/CarArtworkProvider;->**(**)**
-HSPLcom/music/bitchord/playback/ShortLivedCache;->**(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*forCar*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*withInlineCovers*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*createFolderItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*createGridPlaylistItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*createInfoItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*loadFailedItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*autoBrowseItems*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*browsePage*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*fetchBrowsePage*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*browseItemToGridItem*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*buildContentStyleBundle*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*playableStyleFor*(**)**
-HSPLcom/music/bitchord/playback/PlaybackService;->*paginate*(**)**
+HSPLph/musicka/app/playback/PlaybackService$MediaLibraryCallback;->**(**)**
+HSPLph/musicka/app/playback/PlaybackService$MediaLibraryCallback$*;->**(**)**
+HSPLph/musicka/app/playback/CarArtwork;->**(**)**
+HSPLph/musicka/app/playback/CarArtworkProvider;->**(**)**
+HSPLph/musicka/app/playback/ShortLivedCache;->**(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*forCar*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*withInlineCovers*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*createFolderItem*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*createGridPlaylistItem*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*createInfoItem*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*loadFailedItem*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*autoBrowseItems*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*browsePage*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*fetchBrowsePage*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*browseItemToGridItem*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*buildContentStyleBundle*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*playableStyleFor*(**)**
+HSPLph/musicka/app/playback/PlaybackService;->*paginate*(**)**

@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Compose owns all theming; this just gives an edge-to-edge, action-bar-free window. -->
+    <!-- Compose owns all theming; this guarantees a deep dark, flash-free edge-to-edge launch window. -->
     <style name="Theme.BitChord" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowBackground">@color/musickaph_background_deep</item>
+        <item name="android:colorBackground">@color/musickaph_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <!--
-      Android Auto's colours for BitChord (manifest: com.google.android.gms.car.application.theme):
-      the car's highlights take BitChord's red. Only accents: Now Playing keeps the colours
-      Android Auto takes from each song's album artwork.
+      Android Auto's colours for MusickaPH (manifest: com.google.android.gms.car.application.theme).
     -->
     <style name="Theme.BitChord.Car" parent="">
-        <item name="colorPrimary">@color/bitchord_red</item>
-        <item name="colorPrimaryDark">@color/bitchord_red</item>
-        <item name="colorAccent">@color/bitchord_red_light</item>
-        <item name="android:colorPrimary">@color/bitchord_red</item>
-        <item name="android:colorPrimaryDark">@color/bitchord_red</item>
-        <item name="android:colorAccent">@color/bitchord_red_light</item>
+        <item name="colorPrimary">@color/musickaph_accent</item>
+        <item name="colorPrimaryDark">@color/musickaph_background_deep</item>
+        <item name="colorAccent">@color/musickaph_accent_cyan</item>
+        <item name="android:colorPrimary">@color/musickaph_accent</item>
+        <item name="android:colorPrimaryDark">@color/musickaph_background_deep</item>
+        <item name="android:colorAccent">@color/musickaph_accent_cyan</item>
     </style>
 </resources>

@@ -66,8 +66,12 @@
 -keep class io.ktor.** { *; }
 # Our own @Serializable models, whole: kotlinx.serialization's bundled rules
 # cover the generated serializers, and keeping the classes too costs little.
--keep @kotlinx.serialization.Serializable class com.music.bitchord.** { *; }
+-keep @kotlinx.serialization.Serializable class ph.musicka.app.** { *; }
 -keep @kotlinx.serialization.Serializable class com.my.kizzy.** { *; }
+# Explicit keep for MusickaPH auto-updater JSON model & generated serializer.
+-keep class ph.musicka.app.data.UpdateChecker$RemoteUpdate { *; }
+-keep class ph.musicka.app.data.UpdateChecker$RemoteUpdate$Companion { *; }
+-keep class ph.musicka.app.data.UpdateChecker$RemoteUpdate$$serializer { *; }
 
 # ---- WebView bridges ------------------------------------------------------------
 # PoToken minting and the Spotify token page call back into these from JavaScript.

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="256dp"
+    android:height="256dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+
+    <!-- Dark base canvas matching #121212 -->
+    <path
+        android:fillColor="#121212"
+        android:pathData="M0,0h256v256h-256z" />
+
+    <!-- Outer vinyl disc -->
+    <path
+        android:fillColor="#181818"
+        android:pathData="M128,16A112,112 0,1 0,128 240A112,112 0,1 0,128 16z" />
+
+    <!-- Disc edge rim -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,17A111,111 0,1 0,128 239A111,111 0,1 0,128 17z"
+        android:strokeWidth="2"
+        android:strokeColor="#2A2A2A" />
+
+    <!-- Inner dark vinyl surface -->
+    <path
+        android:fillColor="#0E0E10"
+        android:pathData="M128,24A104,104 0,1 0,128 232A104,104 0,1 0,128 24z" />
+
+    <!-- Subtle vinyl grooves -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,34A94,94 0,1 0,128 222A94,94 0,1 0,128 34z"
+        android:strokeWidth="1"
+        android:strokeColor="#232326" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,44A84,84 0,1 0,128 212A84,84 0,1 0,128 44z"
+        android:strokeWidth="1"
+        android:strokeColor="#1D1D20" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,54A74,74 0,1 0,128 202A74,74 0,1 0,128 54z"
+        android:strokeWidth="1"
+        android:strokeColor="#252529" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,64A64,64 0,1 0,128 192A64,64 0,1 0,128 64z"
+        android:strokeWidth="1"
+        android:strokeColor="#1C1C1F" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,74A54,54 0,1 0,128 182A54,54 0,1 0,128 74z"
+        android:strokeWidth="1"
+        android:strokeColor="#242428" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,83A45,45 0,1 0,128 173A45,45 0,1 0,128 83z"
+        android:strokeWidth="1"
+        android:strokeColor="#1F1F23" />
+
+    <!-- Subtle top-left specular sheen arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M56,82A82,82 0,0 1,108 48"
+        android:strokeWidth="8"
+        android:strokeAlpha="0.06"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Subtle bottom-right specular sheen arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M200,174A82,82 0,0 1,148 208"
+        android:strokeWidth="8"
+        android:strokeAlpha="0.05"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Center label border -->
+    <path
+        android:fillColor="#1E1E1E"
+        android:pathData="M128,90A38,38 0,1 0,128 166A38,38 0,1 0,128 90z" />
+
+    <!-- Center label with MusickaPH violet-to-cyan gradient -->
+    <path android:pathData="M128,94A34,34 0,1 0,128 162A34,34 0,1 0,128 94z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="94"
+                android:startY="94"
+                android:endX="162"
+                android:endY="162"
+                android:type="linear">
+                <item android:color="#8B5CF6" android:offset="0.0" />
+                <item android:color="#22D3EE" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle inner label ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M128,100A28,28 0,1 0,128 156A28,28 0,1 0,128 100z"
+        android:strokeWidth="1"
+        android:strokeAlpha="0.35"
+        android:strokeColor="#FFFFFF" />
+
+    <!-- Spindle hole rim -->
+    <path
+        android:fillColor="#181818"
+        android:pathData="M128,118A10,10 0,1 0,128 138A10,10 0,1 0,128 118z" />
+
+    <!-- Center spindle hole -->
+    <path
+        android:fillColor="#0A0A0A"
+        android:pathData="M128,121A7,7 0,1 0,128 135A7,7 0,1 0,128 121z" />
+</vector>

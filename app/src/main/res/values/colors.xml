@@ -7,7 +7,17 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <!-- BitChord's red, from the launcher icon's gradient: Android Auto's accent. -->
-    <color name="bitchord_red">#FFFA233B</color>
-    <color name="bitchord_red_light">#FFFB5C74</color>
+
+    <!-- MusickaPH Spotify-inspired dark palette -->
+    <color name="musickaph_background">#FF121212</color>
+    <color name="musickaph_background_deep">#FF0A0A0A</color>
+    <color name="musickaph_surface">#FF181818</color>
+    <color name="musickaph_surface_variant">#FF1E1E1E</color>
+    <color name="musickaph_text_muted">#FFA7A7A7</color>
+    <color name="musickaph_accent">#FF8B5CF6</color>
+    <color name="musickaph_accent_cyan">#FF22D3EE</color>
+
+    <!-- Legacy Android Auto accent tokens updated to MusickaPH violet/cyan -->
+    <color name="bitchord_red">#FF8B5CF6</color>
+    <color name="bitchord_red_light">#FF22D3EE</color>
 </resources>
