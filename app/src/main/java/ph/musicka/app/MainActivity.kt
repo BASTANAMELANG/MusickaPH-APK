@@ -4299,13 +4299,15 @@ private fun BitChordApp(
                                     }
                                 }
                             }
-                            // Only worth surfacing where there's room for it and it won't
-                            // be mistaken for a per-page action — Home, at rest.
+                            // Only worth surfacing on Home at rest; hides when scrolled so
+                            // it never overlaps song/album titles under the transparent bar.
                             if (route == null && detail == null && selectedTab == TAB_HOME) {
-                                ph.musicka.app.ui.components.MusickaBrandTag(
-                                    compact = true,
-                                    modifier = Modifier.padding(end = 6.dp),
-                                )
+                                if (!scrolled) {
+                                    ph.musicka.app.ui.components.MusickaBrandTag(
+                                        compact = true,
+                                        modifier = Modifier.padding(end = 6.dp),
+                                    )
+                                }
                                 updateNotice?.let { update ->
                                     UpdateAvailableAction(
                                         version = update.version,

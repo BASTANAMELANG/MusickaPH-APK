@@ -65,6 +65,14 @@ object Innertube {
     @Volatile
     var appLanguage: () -> String? = { null }
 
+    /**
+     * Optional user override for InnerTube content region (`gl`).
+     * Return `"AUTO"` or null to follow the device country (fallback `"PH"`),
+     * `"GLOBAL"` to omit `gl`, or a 2-letter ISO code like `"PH"` / `"US"`.
+     */
+    @Volatile
+    var contentRegionOverride: () -> String? = { null }
+
     val currentLocaleTag: String
         get() {
             val raw = appLanguage()?.ifEmpty { null }
@@ -76,11 +84,23 @@ object Innertube {
         get() = ph.musicka.app.data.LocaleTags.ytHl(currentLocaleTag)
 
     val currentRegion: String
-        get() = ph.musicka.app.data.LocaleTags.ytGl(currentLocaleTag)
+        get() {
+            val override = contentRegionOverride()?.trim()?.uppercase(Locale.ROOT)
+            return when {
+                override.isNullOrEmpty() || override == "AUTO" ->
+                    ph.musicka.app.data.LocaleTags.ytGl(currentLocaleTag)
+                override == "GLOBAL" -> "US"
+                override.length == 2 -> override
+                else -> "PH"
+            }
+        }
 
-    /** [currentRegion] for search, where null lets YouTube place us — see [LocaleTags.ytSearchGl]. */
+    /** [currentRegion] for search; null lets YouTube place globally when GLOBAL is picked. */
     private val searchRegion: String?
-        get() = ph.musicka.app.data.LocaleTags.ytSearchGl(currentLocaleTag)
+        get() {
+            val override = contentRegionOverride()?.trim()?.uppercase(Locale.ROOT)
+            return if (override == "GLOBAL") null else currentRegion
+        }
 
     private val acceptLanguageHeader: String
         get() = ph.musicka.app.data.LocaleTags.acceptLanguage(currentLocaleTag)

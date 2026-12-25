@@ -4266,6 +4266,13 @@ fun NowPlayingScreen(
                                     }
                                 }
                             }
+                            if (!collapsePastHalf && !lyricsOpen && !queueOpen) {
+                                VinylModeTogglePill(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(12.dp),
+                                )
+                            }
                         }
 
                         // The card's slot: where the sleeve sits as a card, whether or

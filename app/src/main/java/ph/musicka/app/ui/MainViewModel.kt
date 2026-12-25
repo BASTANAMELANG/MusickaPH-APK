@@ -1676,10 +1676,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { reloadRemoteDetail(ph.musicka.app.data.smb.SmbConfig.BROWSE_ID) }
         }
         viewModelScope.launch {
-            // A leftover APK only means "Install Now" for the session that
-            // downloaded it — see AppUpdateChecker.clearCache.
+            // Clear any leftover legacy APK cache; updates are handled exclusively by UpdateChecker.
             AppUpdateChecker.clearCache(getApplication())
-            AppUpdateChecker.check()
         }
     }
 

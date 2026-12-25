@@ -902,12 +902,10 @@ fun Song.toMediaItem(): MediaItem {
             // large, and none of them go back for a better copy later.
             //
             // Media3 loads this itself, with no way to try a second URL, so a
-            // Override external video thumbnails with the local MusickaPH vinyl artwork.
-            .setArtworkUri(
-                android.net.Uri.parse(
-                    "android.resource://${ph.musicka.app.BitChordApplication.instance?.packageName ?: "ph.musicka.app"}/${ph.musicka.app.R.drawable.ic_default_vinyl}"
-                )
-            )
+            // YouTube cover goes at the size every video has: a larger one is a
+            // 404 for an old upload, and a blank lock screen. It is also read
+            // back as the queue row's thumbnail, which wants no 1280px copy.
+            .setArtworkUri(artworkAt(NOTIFICATION_ART_PX)?.let { youTubeThumbnailFallback(it) ?: it }?.toUri())
             // System media surfaces (One UI's Now Bar, Android Auto, Assistant)
             // classify a session by its media type; untyped sessions get treated
             // as generic audio and lose the music-specific card.

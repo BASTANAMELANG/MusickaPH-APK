@@ -1,8 +1,16 @@
 package ph.musicka.app.ui.player
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -13,12 +21,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.BitmapImage
 import coil3.Image as CoilImage
 import coil3.compose.AsyncImage
@@ -387,26 +406,129 @@ internal fun DecodedCover(result: DecodedAutoMixCover, modifier: Modifier) {
 
 @Composable
 internal fun AutoMixPlayerCover(art: PlayerArtwork, frames: AutoMixCoverFrames?, modifier: Modifier) {
-    AutoMixCover(frames, modifier, blur = true) { artworkModifier ->
+    val vinylMode by MusickaPreferences.vinylMode.collectAsState()
+    if (vinylMode) {
+        MusickaVinylDisc(modifier = modifier)
+        // Keep the Coil request loaded so palette extraction and state callbacks stay healthy.
         AsyncImage(
             model = art.request,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             onState = art::onState,
-            modifier = artworkModifier,
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0f },
         )
+    } else {
+        AutoMixCover(frames, modifier, blur = true) { artworkModifier ->
+            AsyncImage(
+                model = art.request,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onState = art::onState,
+                modifier = artworkModifier,
+            )
+        }
     }
 }
 
 /**
- * Smoothly rotates the MusickaPH vinyl record while [isPlaying] is true, and
- * pauses cleanly at its exact current angle when playback is paused.
+ * Custom dark MusickaPH vinyl record disc drawn with crisp vector geometry:
+ * concentric grooves, subtle specular sheen, violet-to-cyan gradient center
+ * label, and dark spindle hole.
+ */
+@Composable
+internal fun MusickaVinylDisc(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = minOf(size.width, size.height) / 2f
+        val bg = Color(0xFF121212)
+        val rim = Color(0xFF181818)
+        val vinyl = Color(0xFF0E0E10)
+        val violet = Color(0xFF8B5CF6)
+        val cyan = Color(0xFF22D3EE)
+
+        drawRect(bg)
+        drawCircle(color = rim, radius = radius * 0.90f, center = center)
+        drawCircle(
+            color = Color(0xFF2A2A2A),
+            radius = radius * 0.89f,
+            center = center,
+            style = Stroke(width = radius * 0.015f),
+        )
+        drawCircle(color = vinyl, radius = radius * 0.84f, center = center)
+
+        // Concentric vinyl grooves
+        val grooveFractions = floatArrayOf(0.76f, 0.68f, 0.60f, 0.52f, 0.44f, 0.37f)
+        val grooveColors = longArrayOf(0xFF232326, 0xFF1D1D20, 0xFF252529, 0xFF1C1C1F, 0xFF242428, 0xFF1F1F23)
+        for (i in grooveFractions.indices) {
+            drawCircle(
+                color = Color(grooveColors[i]),
+                radius = radius * grooveFractions[i],
+                center = center,
+                style = Stroke(width = maxOf(1f, radius * 0.007f)),
+            )
+        }
+
+        // Subtle opposing specular sheen arcs
+        val sheenDiameter = radius * 1.32f
+        val sheenTopLeft = Offset(center.x - sheenDiameter / 2f, center.y - sheenDiameter / 2f)
+        val sheenSize = Size(sheenDiameter, sheenDiameter)
+        val sheenStroke = Stroke(width = radius * 0.06f, cap = StrokeCap.Round)
+        drawArc(
+            color = Color.White.copy(alpha = 0.065f),
+            startAngle = 210f,
+            sweepAngle = 52f,
+            useCenter = false,
+            topLeft = sheenTopLeft,
+            size = sheenSize,
+            style = sheenStroke,
+        )
+        drawArc(
+            color = Color.White.copy(alpha = 0.055f),
+            startAngle = 30f,
+            sweepAngle = 52f,
+            useCenter = false,
+            topLeft = sheenTopLeft,
+            size = sheenSize,
+            style = sheenStroke,
+        )
+
+        // Center label border & MusickaPH violet-cyan gradient label
+        drawCircle(color = Color(0xFF1E1E1E), radius = radius * 0.30f, center = center)
+        drawCircle(
+            brush = Brush.linearGradient(
+                colors = listOf(violet, cyan),
+                start = Offset(center.x - radius * 0.27f, center.y - radius * 0.27f),
+                end = Offset(center.x + radius * 0.27f, center.y + radius * 0.27f),
+            ),
+            radius = radius * 0.27f,
+            center = center,
+        )
+        drawCircle(
+            color = Color.White.copy(alpha = 0.35f),
+            radius = radius * 0.22f,
+            center = center,
+            style = Stroke(width = maxOf(1f, radius * 0.008f)),
+        )
+
+        // Spindle rim & hole
+        drawCircle(color = rim, radius = radius * 0.08f, center = center)
+        drawCircle(color = Color(0xFF0A0A0A), radius = radius * 0.055f, center = center)
+    }
+}
+
+/**
+ * Smoothly rotates the MusickaPH vinyl record while [isPlaying] is true and
+ * [MusickaPreferences.vinylMode] is active, pausing cleanly at its exact current
+ * angle when paused. In Cover Art mode, stays crisp and stationary at 0°.
  */
 @Composable
 internal fun Modifier.rememberVinylSpin(isPlaying: Boolean): Modifier {
+    val vinylMode by MusickaPreferences.vinylMode.collectAsState()
     val rotation = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(isPlaying) {
-        if (isPlaying) {
+    LaunchedEffect(isPlaying, vinylMode) {
+        if (!vinylMode) {
+            rotation.snapTo(0f)
+        } else if (isPlaying) {
             val start = rotation.value % 360f
             rotation.snapTo(start)
             rotation.animateTo(
@@ -424,6 +546,33 @@ internal fun Modifier.rememberVinylSpin(isPlaying: Boolean): Modifier {
         }
     }
     return graphicsLayer {
-        rotationZ = rotation.value
+        rotationZ = if (vinylMode) rotation.value else 0f
+    }
+}
+
+/**
+ * Discreet floating pill button letting users switch between Cover Art and Vinyl
+ * mode directly on the Now Playing screen.
+ */
+@Composable
+internal fun VinylModeTogglePill(modifier: Modifier = Modifier) {
+    val vinylMode by MusickaPreferences.vinylMode.collectAsState()
+    val shape = RoundedCornerShape(999.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .clip(shape)
+            .background(Color(0xFF181818).copy(alpha = 0.80f))
+            .border(width = 0.75.dp, color = Color.White.copy(alpha = 0.16f), shape = shape)
+            .clickable { MusickaPreferences.toggleVinylMode() }
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+    ) {
+        Text(
+            text = if (vinylMode) "Vinyl" else "Cover Art",
+            color = Color.White.copy(alpha = 0.90f),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }

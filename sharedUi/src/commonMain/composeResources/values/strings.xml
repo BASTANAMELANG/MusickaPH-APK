@@ -215,12 +215,12 @@
     <string name="shelf_new_releases">New releases</string>
     <string name="shelf_quick_picks">Quick picks</string>
     <string name="shelf_recents">Recents</string>
-    <string name="shelf_recommended_music_videos">Recommended music videos</string>
+    <string name="shelf_recommended_music_videos">Recommended tracks</string>
     <string name="shelf_shorts">Shorts</string>
     <string name="shelf_similar_to">Similar to %1$s</string>
     <string name="shelf_single">Single</string>
     <string name="shelf_song_item">Song</string>
-    <string name="shelf_top_music_videos">Top music videos</string>
+    <string name="shelf_top_music_videos">Top tracks</string>
     <string name="shelf_top_tunes_right_now">Top tunes right now</string>
     <string name="shelf_trending">Trending</string>
     <string name="shelf_trending_community_playlists">Trending community playlists</string>

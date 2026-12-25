@@ -83,7 +83,7 @@ object AppUpdateChecker {
      * releases only through GitHub's redirect for a transferred repo, which
      * lasts as long as no new repo takes that old name.
      */
-    private const val RELEASE_REPO = "TeamBitChord/BitChord"
+    private const val RELEASE_REPO = "BASTANAMELANG/MusickaPH-APK"
 
     private fun releasesUrl(repo: String) = "https://api.github.com/repos/$repo/releases"
     private fun latestReleaseUrl(repo: String) = "${releasesUrl(repo)}/latest"
@@ -118,26 +118,13 @@ object AppUpdateChecker {
         val asset: UpdateAsset?,
     )
 
+    /**
+     * Disabled legacy BitChord updater. MusickaPH updates are checked
+     * exclusively through [UpdateChecker] against:
+     * https://raw.githubusercontent.com/BASTANAMELANG/MusickaPH-APK/main/version.json
+     */
     suspend fun check() = withContext(Dispatchers.IO) {
-        runCatching {
-            val prefix = BuildConfig.UPDATE_APK_PREFIX
-            val abis = Build.SUPPORTED_ABIS.toList()
-            val isTv = prefix == TV_APK_PREFIX
-            val candidate = candidateFrom(RELEASE_REPO, isTv, abis, prefix) ?: return@runCatching
-            val release = candidate.release
-            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val asset = candidate.asset
-            if (isNewer(candidate.version, BuildConfig.VERSION_NAME)) {
-                _available.value = UpdateInfo(
-                    version = candidate.version,
-                    releaseUrl = url,
-                    apkUrl = asset?.url,
-                    apkSha256 = asset?.sha256,
-                    apkSize = asset?.size,
-                    notes = release["body"]?.jsonPrimitive?.contentOrNull,
-                )
-            }
-        }
+        _available.value = null
     }
 
     /**

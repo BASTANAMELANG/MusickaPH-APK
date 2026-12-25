@@ -2380,8 +2380,46 @@ fun SettingsScreen(
         // The version line is the page's colophon, not a setting: it belongs to
         // the whole list, so it goes when the list is narrowed to a few rows.
         if (section == null && searchQuery.isBlank()) {
+            val vinylMode by ph.musicka.app.ui.player.MusickaPreferences.vinylMode.collectAsStateWithLifecycle()
+            val contentRegion by ph.musicka.app.ui.player.MusickaPreferences.contentRegion.collectAsStateWithLifecycle()
             val checkingUpdate by ph.musicka.app.data.UpdateChecker.isChecking.collectAsStateWithLifecycle()
             val updateScope = rememberCoroutineScope()
+            SettingsRow(
+                icon = SfIcons.MusicNote,
+                title = "Now Playing Display",
+                subtitle = if (vinylMode) "Spinning Vinyl disc" else "Cover Art (default)",
+                trailing = {
+                    IosSwitch(
+                        checked = vinylMode,
+                        onCheckedChange = { ph.musicka.app.ui.player.MusickaPreferences.setVinylMode(it) },
+                    )
+                },
+                onClick = { ph.musicka.app.ui.player.MusickaPreferences.toggleVinylMode() },
+            )
+            SettingsRow(
+                icon = SfIcons.Info,
+                title = "Content Region",
+                subtitle = when (contentRegion) {
+                    "PH" -> "Philippines (PH)"
+                    "US" -> "United States (US)"
+                    "GLOBAL" -> "Global"
+                    else -> "Auto (Device / PH fallback)"
+                },
+                onClick = {
+                    val next = when (contentRegion) {
+                        "PH" -> "US"
+                        "US" -> "GLOBAL"
+                        "GLOBAL" -> "AUTO"
+                        else -> "PH"
+                    }
+                    ph.musicka.app.ui.player.MusickaPreferences.setContentRegion(next)
+                    Toast.makeText(
+                        context,
+                        "Content region set to $next — pull to refresh Home",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                },
+            )
             SettingsRow(
                 icon = SfIcons.Download,
                 title = if (checkingUpdate) "Checking for Updates…" else "Check for Updates",

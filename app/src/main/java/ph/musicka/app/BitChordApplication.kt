@@ -75,6 +75,14 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         PlayerPlatform.install(AndroidPlayerHost(this))
         ph.musicka.app.ui.screens.SpeedDialSetting.enabled = AppSettings.homeSpeedDial
         ph.musicka.app.ui.AppUi.install(ph.musicka.app.ui.AndroidAppUiHost)
+        val musickaPrefs = getSharedPreferences("musickaph_prefs", MODE_PRIVATE)
+        ph.musicka.app.ui.player.MusickaPreferences.install(
+            initialVinylMode = musickaPrefs.getBoolean("vinyl_mode", false),
+            persistVinylMode = { enabled -> musickaPrefs.edit().putBoolean("vinyl_mode", enabled).apply() },
+            initialContentRegion = musickaPrefs.getString("content_region", "PH") ?: "PH",
+            persistContentRegion = { region -> musickaPrefs.edit().putString("content_region", region).apply() },
+        )
+        Innertube.contentRegionOverride = { ph.musicka.app.ui.player.MusickaPreferences.contentRegion.value }
         // BitChord Connect: the desktop app on the same network finds this
         // phone while the process is up. Keys are read lazily off disk here;
         // the server itself starts on IO.

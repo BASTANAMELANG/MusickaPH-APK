@@ -56,29 +56,27 @@ object LocaleTags {
         }
     }
 
-    /** Geo for Innertube context gl + InnerTubeX locale. */
+    /**
+     * Geo for Innertube context `gl` + InnerTubeX locale.
+     * Uses the device's country code when available, falling back to "PH" (Philippines).
+     */
     fun ytGl(appTag: String): String {
+        val deviceCountry = Locale.getDefault().country
+            .trim()
+            .uppercase(Locale.ROOT)
+            .takeIf { it.length == 2 && it.all(Char::isLetter) }
         return when (normalizeAppTag(appTag)) {
             ZH_HANT -> "TW"
             ZH_HANS -> "SG"
-            else -> "US"
+            else -> deviceCountry ?: "PH"
         }
     }
 
     /**
-     * The `gl` a search is ranked for, or null to send none.
-     *
-     * Not [ytGl]: that is a guess from the language alone, so every listener
-     * not reading Chinese was ranked as if in the US — "sahiba" and "ishq" put
-     * a different song first than music.youtube.com did for the same person.
-     * With no `gl` YouTube takes the region from the connection, which is
-     * where the browser's own `GL` comes from. The Chinese tags keep theirs:
-     * there the script is what picks the catalogue.
+     * The `gl` a search is ranked for, or null to let YouTube place by IP/default.
+     * Uses the explicit override / device region ("PH" fallback) for regional relevance.
      */
-    fun ytSearchGl(appTag: String): String? = when (normalizeAppTag(appTag)) {
-        ZH_HANT, ZH_HANS -> ytGl(appTag)
-        else -> null
-    }
+    fun ytSearchGl(appTag: String): String? = ytGl(appTag)
 
     fun acceptLanguage(appTag: String): String {
         return when (normalizeAppTag(appTag)) {
