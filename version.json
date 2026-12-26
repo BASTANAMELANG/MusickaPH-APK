@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.5",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.5/MusickaPH-v1.0.5.apk",
-  "changelog": "v1.0.5: Flagship Now Playing view modes (Default / Vinyl / Poster), upgraded Vinyl disc with center album art + Crimson Red ring + animated tonearm, tabular timer numerals, AMOLED Pure Black theme toggle, and refined Obsidian + Crimson polish.",
+  "versionCode": 7,
+  "versionName": "1.0.6",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.6/MusickaPH-v1.0.6.apk",
+  "changelog": "v1.0.6: Simplified Now Playing layout, improved text contrast on light album covers, and hid legacy App icon picker.",
   "forceUpdate": false
 }
