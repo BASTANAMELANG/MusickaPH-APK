@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.0.1",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.1/MusickaPH-v1.0.1.apk",
-  "changelog": "v1.0.1: Removed legacy updater, added Cover Art / Vinyl toggle, fixed @MUSICKAPH header overlap, enforced strict 15-min filter on search & mixes, and added PH location-based Home feed.",
+  "versionCode": 3,
+  "versionName": "1.0.2",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.2/MusickaPH-v1.0.2.apk",
+  "changelog": "v1.0.2: Strict music-only mode — removed video shelves, video search tab, and HD video player mode; fixed status bar/profile overlaps; added Up Next filtering and bottom list padding.",
   "forceUpdate": false
 }

@@ -163,6 +163,8 @@ fun FrostedTopBar(
     modifier: Modifier = Modifier,
     /** Leaves the whole bar transparent so the page's own top gradient is the backdrop. */
     transparentBackdrop: Boolean = false,
+    /** Solid opaque color painted behind the bar + status bar insets (prevents scrolled bleed). */
+    solidOpaqueBackground: Color? = null,
     /** Circular back surface and no collapsing title, for artwork-led pages. */
     artworkPageChrome: Boolean = false,
     /** Source sampled by floating top-bar surfaces when liquid glass is off. */
@@ -206,9 +208,11 @@ fun FrostedTopBar(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (reduceDynamicBlur && !transparentBackdrop) {
-                    Modifier.background(MaterialTheme.colorScheme.surface)
-                } else Modifier,
+                when {
+                    solidOpaqueBackground != null -> Modifier.background(solidOpaqueBackground)
+                    reduceDynamicBlur && !transparentBackdrop -> Modifier.background(MaterialTheme.colorScheme.surface)
+                    else -> Modifier
+                },
             ),
     ) {
         Box(

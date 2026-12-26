@@ -2629,7 +2629,7 @@ private fun BitChordApp(
     // See [topBarContentPadding].
     val listPadding = PaddingValues(
         top = topBarContentPadding(),
-        bottom = if (player.song != null) 210.dp else 140.dp,
+        bottom = if (player.song != null) 220.dp else 150.dp,
     )
 
     // What colour the page currently under the bars is. The fades either end
@@ -4180,6 +4180,9 @@ private fun BitChordApp(
                         // Every page, in either material, uses separated floating
                         // circles over the shared gradient — no full-width pane.
                         transparentBackdrop = true,
+                        solidOpaqueBackground = if (route == null && detail == null && selectedMoodGenre == null && selectedTab == TAB_HOME) {
+                            Color(0xFF09090B)
+                        } else null,
                         artworkPageChrome = true,
                         backButtonHazeState = hazeState,
                         trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,

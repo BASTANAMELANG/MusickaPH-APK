@@ -216,6 +216,12 @@ object InnertubeParser {
 
     // ---- Home feed ----------------------------------------------------------
 
+    private fun isVideoOnlyShelf(title: String, layout: ph.musicka.app.data.model.ShelfLayout): Boolean {
+        if (layout == ph.musicka.app.data.model.ShelfLayout.VIDEO) return true
+        val lower = title.trim().lowercase(Locale.ROOT)
+        return lower.contains("video") || lower.contains("clips")
+    }
+
     fun parseHome(response: JsonObject): List<HomeShelf> {
         val sections = response.o("contents")
             .o("singleColumnBrowseResultsRenderer").a("tabs")?.firstOrNull()
@@ -225,7 +231,7 @@ object InnertubeParser {
         return sections.mapNotNull { section ->
             section.o("musicCarouselShelfRenderer")?.let(::carouselShelf)
                 ?: section.o("musicShelfRenderer")?.let(::plainShelf)
-        }
+        }.filterNot { isVideoOnlyShelf(it.title, it.layout) }
     }
 
     /**
@@ -339,24 +345,28 @@ object InnertubeParser {
                 // (it demands a videoId) and used to drop the whole shelf.
                 ?: parseArtistRow(item.o("musicResponsiveListItemRenderer"))
         }
-        // A shelf billed as videos ("Video charts", "Recommended music videos")
-        // keeps the videos it can play and loses the video compilations, which
-        // open onto pages with nothing on them.
-        val items = if (VIDEO_WORD.containsMatchIn(title)) parsed.filter { it.videoId != null } else parsed
+        val items = parsed.filterNot { it.isVideo }
         if (items.isEmpty()) return null
         val shelfTitle = title.ifBlank { "For you" }
         val fromList = contents.firstOrNull().o("musicResponsiveListItemRenderer") != null
-        return HomeShelf(shelfTitle, items, strapline, layout = shelfLayoutFor(shelfTitle, items, fromList))
+        val layout = shelfLayoutFor(shelfTitle, items, fromList)
+        if (isVideoOnlyShelf(shelfTitle, layout)) return null
+        return HomeShelf(shelfTitle, items, strapline, layout = layout)
     }
 
     private fun plainShelf(shelf: JsonObject): HomeShelf? {
         val title = shelf.o("title").runs()
         val items = shelf.a("contents").orEmpty().mapNotNull {
             parseResponsiveListItem(it.o("musicResponsiveListItemRenderer"))
-        }.map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null, isVideo = it.isVideo) }
+        }
+            .filter(ph.musicka.app.data.model.TrackDurationFilter::isAllowed)
+            .filterNot { it.isVideo }
+            .map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null, isVideo = it.isVideo) }
         if (items.isEmpty()) return null
         val shelfTitle = title.ifBlank { "For you" }
-        return HomeShelf(shelfTitle, items, layout = shelfLayoutFor(shelfTitle, items, fromList = true))
+        val layout = shelfLayoutFor(shelfTitle, items, fromList = true)
+        if (isVideoOnlyShelf(shelfTitle, layout)) return null
+        return HomeShelf(shelfTitle, items, layout = layout)
     }
 
     /**
@@ -581,7 +591,7 @@ object InnertubeParser {
             }
         }
         walk(root)
-        return out.values.toList()
+        return out.values.toList().filter(ph.musicka.app.data.model.TrackDurationFilter::isAllowed)
     }
 
     /**
@@ -646,12 +656,14 @@ object InnertubeParser {
         val songs = playlistScope?.let { playlist ->
             collectRenderers(playlist, "musicResponsiveListItemRenderer")
                 .mapNotNull { parseResponsiveListItem(it, pageCredit) }
+                .filter(ph.musicka.app.data.model.TrackDurationFilter::isAllowed)
                 .distinctBy { it.videoId }
         }.orEmpty()
         val knownSongs = songs.mapTo(HashSet()) { it.videoId }
         val suggested = suggestionShelves
             .flatMap { collectRenderers(it, "musicResponsiveListItemRenderer") }
             .mapNotNull { parseResponsiveListItem(it, pageCredit) }
+            .filter(ph.musicka.app.data.model.TrackDurationFilter::isAllowed)
             .filterNot { it.videoId in knownSongs }
             .distinctBy { it.videoId }
         // The "Suggestions" shelf's own continuation reloads it with a fresh
@@ -1422,7 +1434,7 @@ object InnertubeParser {
             val song = panelSong(replacements[foundId] ?: found) ?: return@forEach
             out[song.videoId] = song
         }
-        return out.values.toList()
+        return out.values.toList().filter(ph.musicka.app.data.model.TrackDurationFilter::isAllowed)
     }
 
     /** One row of a watch queue as a [Song], or null for a row with no id or title. */

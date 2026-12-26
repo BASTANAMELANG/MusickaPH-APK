@@ -249,16 +249,9 @@ fun HomeScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            // The heading sits higher than the other tabs' first row: pull the
-            // whole feed up by [HOME_TITLE_LIFT] with it.
-            contentPadding = if (title != null) {
-                PaddingValues(
-                    top = (contentPadding.calculateTopPadding() - HOME_TITLE_LIFT).coerceAtLeast(0.dp),
-                    bottom = contentPadding.calculateBottomPadding(),
-                )
-            } else {
-                contentPadding
-            },
+            // Start Home content cleanly below the solid top bar + status bar insets
+            // so the profile icon and status bar clock never overlap the heading or chips.
+            contentPadding = contentPadding,
         ) {
             if (title != null) {
                 item { HomeTitle(title, replayYear, onSantaCapTap = capTap) }

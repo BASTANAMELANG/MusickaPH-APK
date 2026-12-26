@@ -249,10 +249,11 @@ fun SearchScreen(
             // The same selector as the sources above it and a folder's tabs, so
             // the app has one look for "pick one of these".
             if (results != null && !suggesting && !searchingLibrary && !searchingAddons) {
+                val visibleFilters = remember { SearchFilter.entries.filter { it != SearchFilter.VIDEOS } }
                 PillSegmentedControl(
-                    options = SearchFilter.entries.map { it.label },
-                    selectedIndex = filter.ordinal,
-                    onSelect = { onFilterChange(SearchFilter.entries[it]) },
+                    options = visibleFilters.map { it.label },
+                    selectedIndex = visibleFilters.indexOf(filter).coerceAtLeast(0),
+                    onSelect = { onFilterChange(visibleFilters[it]) },
                     modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 6.dp),
                 )
             }

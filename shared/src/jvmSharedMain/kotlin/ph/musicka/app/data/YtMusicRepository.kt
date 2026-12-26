@@ -711,8 +711,8 @@ object YtMusicRepository {
      * video — a station played on from a video stays videos.
      */
     suspend fun radio(videoId: String, preferVideo: Boolean = false): Result<List<Song>> =
-        call("radio:$videoId:$preferVideo") {
-            InnertubeParser.parseWatchQueue(Innertube.next(videoId), preferVideo = preferVideo)
+        call("radio:$videoId:audio") {
+            InnertubeParser.parseWatchQueue(Innertube.next(videoId), preferAudio = true, preferVideo = false)
                 .filter(ph.musicka.app.data.model.TrackDurationFilter::isAllowed)
         }
 
