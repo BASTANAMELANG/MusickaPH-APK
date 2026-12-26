@@ -597,6 +597,12 @@ internal fun BestPartPill(
                 }
                 .semantics { contentDescription = description },
         ) {
+            // Translucent dark backing ensures high contrast on bright/white covers.
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(Color.Black.copy(alpha = 0.42f)),
+            )
             // The star and ⋯ discs' own fill over the frost, so the three
             // read as one material, then the rim over both.
             Box(

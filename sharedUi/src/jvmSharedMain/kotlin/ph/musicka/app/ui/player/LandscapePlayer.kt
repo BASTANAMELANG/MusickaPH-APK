@@ -440,7 +440,6 @@ internal fun LandscapeArtwork(
                 // portrait sleeve's note on TextureView stacking order.
                 modifier = Modifier
                     .fillMaxSize()
-                    .rememberVinylSpin(isPlaying = isPlaying)
                     .drawWithContent {
                         val underFeatheredClip = clipEndFade > 0f && !hideCanvas && clipCover.floatValue >= 1f
                         if ((artLoaded || !canvasRendered) && !underFeatheredClip) drawContent()

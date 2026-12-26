@@ -3401,6 +3401,26 @@ fun NowPlayingScreen(
                     )
                 }
 
+                // Always-on smooth dark gradient scrim behind Best Part, title,
+                // artist, timers, and playback controls so light/white album
+                // covers never wash out foreground text or icons.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer {
+                            alpha = (1f - p()).coerceIn(0f, 1f) * dockFade()
+                        }
+                        .background(
+                            Brush.verticalGradient(
+                                0.00f to Color.Transparent,
+                                0.36f to Color.Black.copy(alpha = 0.08f),
+                                0.56f to Color.Black.copy(alpha = 0.44f),
+                                0.74f to Color.Black.copy(alpha = 0.68f),
+                                1.00f to Color.Black.copy(alpha = 0.86f),
+                            ),
+                        ),
+                )
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -4177,7 +4197,6 @@ fun NowPlayingScreen(
                                 // [PlayerArtwork.loaded] still flips the moment it does.
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .rememberVinylSpin(isPlaying = isPlaying)
                                     .drawWithContent {
                                         if (heroMode && pair?.liveOutgoing == true && !stillTakesOver()) return@drawWithContent
                                         if (staticCanvasMix) {
@@ -4265,20 +4284,6 @@ fun NowPlayingScreen(
                                         AutoMixIncomingStill(incoming, pair::reveal, pair.generation)
                                     }
                                 }
-                            }
-                            val activeViewMode by MusickaPreferences.viewMode.collectAsStateWithLifecycle()
-                            if (!collapsePastHalf && !lyricsOpen && !queueOpen && activeViewMode == NowPlayingViewMode.VINYL) {
-                                VinylTonearmOverlay(
-                                    isPlaying = isPlaying,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
-                            if (!collapsePastHalf && !lyricsOpen && !queueOpen) {
-                                VinylModeTogglePill(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(16.dp),
-                                )
                             }
                         }
 

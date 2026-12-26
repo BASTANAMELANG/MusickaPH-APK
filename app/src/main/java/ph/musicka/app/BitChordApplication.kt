@@ -75,20 +75,17 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         PlayerPlatform.install(AndroidPlayerHost(this))
         ph.musicka.app.ui.screens.SpeedDialSetting.enabled = AppSettings.homeSpeedDial
         ph.musicka.app.ui.AppUi.install(ph.musicka.app.ui.AndroidAppUiHost)
+        // Keep the MusickaPH Default launcher icon active (legacy picker is hidden).
+        if (AppIcon.current(this) != AppIcon.Default) {
+            AppIcon.apply(this, AppIcon.Default)
+        }
         val musickaPrefs = getSharedPreferences("musickaph_prefs", MODE_PRIVATE)
-        val savedMode = musickaPrefs.getString("now_playing_view_mode", null)
-            ?.let { runCatching { ph.musicka.app.ui.player.NowPlayingViewMode.valueOf(it) }.getOrNull() }
-            ?: if (musickaPrefs.getBoolean("vinyl_mode", false)) {
-                ph.musicka.app.ui.player.NowPlayingViewMode.VINYL
-            } else {
-                ph.musicka.app.ui.player.NowPlayingViewMode.DEFAULT
-            }
         ph.musicka.app.ui.player.MusickaPreferences.install(
-            initialViewMode = savedMode,
-            persistViewMode = { mode ->
+            initialViewMode = ph.musicka.app.ui.player.NowPlayingViewMode.DEFAULT,
+            persistViewMode = { _ ->
                 musickaPrefs.edit()
-                    .putString("now_playing_view_mode", mode.name)
-                    .putBoolean("vinyl_mode", mode == ph.musicka.app.ui.player.NowPlayingViewMode.VINYL)
+                    .putString("now_playing_view_mode", ph.musicka.app.ui.player.NowPlayingViewMode.DEFAULT.name)
+                    .putBoolean("vinyl_mode", false)
                     .apply()
             },
             initialAmoledBlack = musickaPrefs.getBoolean("amoled_black", false),
