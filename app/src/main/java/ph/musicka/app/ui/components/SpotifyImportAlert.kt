@@ -44,17 +44,19 @@ import ph.musicka.app.data.spotify.SpotifyImporter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private val IMPORT_LANGUAGES = listOf(
+    "No Preference",
+    "Tagalog / OPM",
+    "English",
+    "Multilingual",
     "Tamil",
     "Telugu",
     "Kannada",
     "Malayalam",
     "Hindi",
-    "English",
-    "Multilingual",
-    "No Preference",
     "Manual / Other",
 )
 
@@ -83,9 +85,19 @@ fun SpotifyImportAlert(
     var selectedLanguage by remember { mutableStateOf("No Preference") }
     var customLanguageInput by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
+    var importJob by remember { mutableStateOf<Job?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     var unmatched by remember { mutableStateOf<List<SpotifyImportTrack>?>(null) }
+
+    fun cancelAndDismiss() {
+        importJob?.cancel()
+        importJob = null
+        working = false
+        status = null
+        failed = false
+        onDismiss()
+    }
 
     fun start() {
         val id = SpotifyImporter.extractPlaylistId(link)
@@ -99,10 +111,11 @@ fun SpotifyImportAlert(
         } else {
             selectedLanguage
         }
+        importJob?.cancel()
         working = true
         failed = false
         status = context.getString(R.string.spotify_import_fetching)
-        scope.launch {
+        importJob = scope.launch {
             try {
                 val (name, tracks) = SpotifyImporter.fetchPlaylistTracks(id)
                 val (songs, missed) = SpotifyImporter.resolveToSongs(tracks, effectiveLanguage) { done, total ->
@@ -116,12 +129,14 @@ fun SpotifyImportAlert(
             } catch (e: Exception) {
                 status = context.getString(R.string.spotify_import_failed, e.message.orEmpty())
                 failed = true
+            } finally {
+                working = false
+                importJob = null
             }
-            working = false
         }
     }
 
-    AlertScaffold(hazeState = hazeState, onDismiss = { if (!working) onDismiss() }) {
+    AlertScaffold(hazeState = hazeState, onDismiss = ::cancelAndDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -292,8 +307,8 @@ fun SpotifyImportAlert(
             AlertAction(
                 label = stringResource(R.string.cancel),
                 emphasised = false,
-                onClick = onDismiss,
-                enabled = !working,
+                onClick = ::cancelAndDismiss,
+                enabled = true,
             )
         }
     }

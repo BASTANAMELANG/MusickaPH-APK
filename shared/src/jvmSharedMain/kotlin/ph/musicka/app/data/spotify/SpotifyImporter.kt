@@ -10,6 +10,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -252,15 +254,17 @@ object SpotifyImporter {
         }
 
         val knownLanguages = listOf(
-            "Tamil", "Telugu", "Kannada", "Malayalam", "Hindi",
-            "English", "Punjabi", "Marathi", "Bengali", "Bhojpuri", "Gujarati"
+            "Tagalog", "OPM", "English", "Tamil", "Telugu", "Kannada", "Malayalam", "Hindi",
+            "Punjabi", "Marathi", "Bengali", "Bhojpuri", "Gujarati"
         )
 
         val deferredResults = tracks.map { track ->
             async(Dispatchers.IO) {
                 semaphore.withPermit {
+                    currentCoroutineContext().ensureActive()
                     val query = if (cleanLang != null) {
-                        "${track.title} ${track.artist} $cleanLang".trim()
+                        val searchLang = if (cleanLang.equals("Tagalog / OPM", ignoreCase = true)) "OPM" else cleanLang
+                        "${track.title} ${track.artist} $searchLang".trim()
                     } else {
                         "${track.title} ${track.artist}".trim()
                     }

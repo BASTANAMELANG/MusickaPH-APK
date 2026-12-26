@@ -424,6 +424,7 @@ private const val SKELETON_PERIOD_MS = 1_400
 private const val BROWSING_ALPHA = 0.8f
 
 /** The playing line sits at 1; the rest sit fractionally back from it. */
+private const val ACTIVE_SCALE = 1.06f
 private const val INACTIVE_SCALE = 0.98f
 
 /** A line under a finger dips, the way a button does. */
@@ -2298,7 +2299,7 @@ internal fun LyricsPanel(
                 val scale by animateFloatAsState(
                     targetValue = when {
                         pressed -> PRESSED_SCALE
-                        isActive -> 1f
+                        isActive -> ACTIVE_SCALE
                         else -> INACTIVE_SCALE
                     },
                     animationSpec = tween(

@@ -524,22 +524,36 @@ fun MiniPlayer(
                 )
             }
         }
-        // Sleek 2dp Crimson Red progress line along the bottom edge of the Mini Player.
-        val currentProgress = progress().coerceIn(0f, 1f)
+        // Lightweight isolated 2dp Crimson Red progress line using graphicsLayer
+        // so playback ticks never trigger full MiniPlayer recompositions.
+        MiniPlayerProgressBar(
+            progress = progress,
+            modifier = Modifier.align(Alignment.BottomStart),
+        )
+    }
+}
+
+@Composable
+private fun MiniPlayerProgressBar(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(2.dp)
+            .background(Color.White.copy(alpha = 0.08f)),
+    ) {
         Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .height(2.dp)
-                .background(Color.White.copy(alpha = 0.08f)),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(currentProgress)
-                    .height(2.dp)
-                    .background(Color(0xFFE11D48)),
-            )
-        }
+                .graphicsLayer {
+                    scaleX = progress().coerceIn(0f, 1f)
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                }
+                .background(Color(0xFFE11D48)),
+        )
     }
 }
 

@@ -536,12 +536,7 @@ fun SettingsScreen(
                         onClick = onListenTogether,
                     )
                 }
-                // The other way to play with another device: your own PC, on
-                // the same network, as Spotify Connect does it.
-                val connectTitle = stringResource(R.string.connect_to_pc)
-                row(connectTitle, "pc", "desktop", "computer", "laptop", "devices", "connect", "transfer") {
-                    ConnectSettingsRow(onClick = onConnect)
-                }
+                // Hidden in MusickaPH Android-only releases ("Connect to PC").
             }
 
             // The row that used to sit at the top of this group was called
