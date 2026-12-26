@@ -4484,7 +4484,11 @@ private fun BitChordApp(
                                 // Not on a release page, whose pill already carries
                                 // three of its own controls — Apple Music leaves the
                                 // profile off its album pages too.
-                                if (!isReleaseDetail) TopBarAccountButton(
+                                // Hide profile button while scrolled down on Home/Explore
+                                // so it never overlaps right-side cards.
+                                val hideProfileOnScroll = route == null && detail == null &&
+                                    (selectedTab == TAB_HOME || selectedTab == TAB_EXPLORE) && scrolled
+                                if (!isReleaseDetail && !hideProfileOnScroll) TopBarAccountButton(
                                     account = account,
                                     onClick = {
                                         if (signedIn) {
@@ -4623,6 +4627,11 @@ private fun BitChordApp(
                                 onBlockedControl = showHostOnlyNotice,
                                 dock = activeDock,
                                 pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                                progress = {
+                                    if (player.durationMs > 0L) {
+                                        (player.position.positionMs.toFloat() / player.durationMs.toFloat()).coerceIn(0f, 1f)
+                                    } else 0f
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 autoMixArtwork = miniArtwork,
                             )

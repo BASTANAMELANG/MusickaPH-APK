@@ -440,11 +440,11 @@ internal fun MusickaVinylDisc(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val radius = minOf(size.width, size.height) / 2f
-        val bg = Color(0xFF121212)
-        val rim = Color(0xFF181818)
+        val bg = Color(0xFF09090B)
+        val rim = Color(0xFF121216)
         val vinyl = Color(0xFF0E0E10)
-        val violet = Color(0xFF8B5CF6)
-        val cyan = Color(0xFF22D3EE)
+        val crimson = Color(0xFFE11D48)
+        val crimsonBright = Color(0xFFFF2E4C)
 
         drawRect(bg)
         drawCircle(color = rim, radius = radius * 0.90f, center = center)
@@ -468,35 +468,41 @@ internal fun MusickaVinylDisc(modifier: Modifier = Modifier) {
             )
         }
 
-        // Subtle opposing specular sheen arcs
-        val sheenDiameter = radius * 1.32f
+        // Subtle opposing specular sheen arcs across vinyl grooves
+        val sheenDiameter = radius * 1.36f
         val sheenTopLeft = Offset(center.x - sheenDiameter / 2f, center.y - sheenDiameter / 2f)
         val sheenSize = Size(sheenDiameter, sheenDiameter)
-        val sheenStroke = Stroke(width = radius * 0.06f, cap = StrokeCap.Round)
+        val sheenStroke = Stroke(width = radius * 0.08f, cap = StrokeCap.Round)
         drawArc(
-            color = Color.White.copy(alpha = 0.065f),
-            startAngle = 210f,
-            sweepAngle = 52f,
+            color = Color.White.copy(alpha = 0.09f),
+            startAngle = 212f,
+            sweepAngle = 56f,
             useCenter = false,
             topLeft = sheenTopLeft,
             size = sheenSize,
             style = sheenStroke,
         )
         drawArc(
-            color = Color.White.copy(alpha = 0.055f),
-            startAngle = 30f,
-            sweepAngle = 52f,
+            color = Color.White.copy(alpha = 0.065f),
+            startAngle = 32f,
+            sweepAngle = 56f,
             useCenter = false,
             topLeft = sheenTopLeft,
             size = sheenSize,
             style = sheenStroke,
         )
 
-        // Center label border & MusickaPH violet-cyan gradient label
-        drawCircle(color = Color(0xFF1E1E1E), radius = radius * 0.30f, center = center)
+        // Thin Crimson Red ring around the center label
+        drawCircle(color = Color(0xFF18181D), radius = radius * 0.31f, center = center)
+        drawCircle(
+            color = crimson,
+            radius = radius * 0.295f,
+            center = center,
+            style = Stroke(width = maxOf(2f, radius * 0.018f)),
+        )
         drawCircle(
             brush = Brush.linearGradient(
-                colors = listOf(violet, cyan),
+                colors = listOf(crimson, crimsonBright),
                 start = Offset(center.x - radius * 0.27f, center.y - radius * 0.27f),
                 end = Offset(center.x + radius * 0.27f, center.y + radius * 0.27f),
             ),
@@ -557,19 +563,23 @@ internal fun Modifier.rememberVinylSpin(isPlaying: Boolean): Modifier {
 @Composable
 internal fun VinylModeTogglePill(modifier: Modifier = Modifier) {
     val vinylMode by MusickaPreferences.vinylMode.collectAsState()
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shape = RoundedCornerShape(999.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .clip(shape)
-            .background(Color(0xFF181818).copy(alpha = 0.80f))
-            .border(width = 0.75.dp, color = Color.White.copy(alpha = 0.16f), shape = shape)
-            .clickable { MusickaPreferences.toggleVinylMode() }
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .background(Color(0x99000000))
+            .border(width = 0.75.dp, color = Color.White.copy(alpha = 0.22f), shape = shape)
+            .clickable {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                MusickaPreferences.toggleVinylMode()
+            }
+            .padding(horizontal = 11.dp, vertical = 6.dp),
     ) {
         Text(
             text = if (vinylMode) "Vinyl" else "Cover Art",
-            color = Color.White.copy(alpha = 0.90f),
+            color = Color.White.copy(alpha = 0.95f),
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,

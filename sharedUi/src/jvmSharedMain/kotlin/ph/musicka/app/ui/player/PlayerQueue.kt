@@ -188,7 +188,7 @@ private fun queueDeckScrollInset(listState: LazyListState, visibleInset: Dp): Dp
     return maxOf(visibleInset, retainedInset)
 }
 
-private val PLAYER_LIST_EDGE_FADE = 28.dp
+private val PLAYER_LIST_EDGE_FADE = 44.dp
 private val QUEUE_PRIMARY_HEADING_TOP_PADDING = 2.dp
 
 /** Softens the list where it meets the header and the scrubber. */

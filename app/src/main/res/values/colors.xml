@@ -8,16 +8,16 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- MusickaPH Spotify-inspired dark palette -->
-    <color name="musickaph_background">#FF121212</color>
-    <color name="musickaph_background_deep">#FF0A0A0A</color>
-    <color name="musickaph_surface">#FF181818</color>
-    <color name="musickaph_surface_variant">#FF1E1E1E</color>
+    <!-- MusickaPH Obsidian + Crimson Red palette -->
+    <color name="musickaph_background">#FF09090B</color>
+    <color name="musickaph_background_deep">#FF09090B</color>
+    <color name="musickaph_surface">#FF121216</color>
+    <color name="musickaph_surface_variant">#FF18181D</color>
     <color name="musickaph_text_muted">#FFA7A7A7</color>
-    <color name="musickaph_accent">#FF8B5CF6</color>
-    <color name="musickaph_accent_cyan">#FF22D3EE</color>
+    <color name="musickaph_accent">#FFE11D48</color>
+    <color name="musickaph_accent_cyan">#FFFF2E4C</color>
 
-    <!-- Legacy Android Auto accent tokens updated to MusickaPH violet/cyan -->
-    <color name="bitchord_red">#FF8B5CF6</color>
-    <color name="bitchord_red_light">#FF22D3EE</color>
+    <!-- Android Auto accent tokens -->
+    <color name="bitchord_red">#FFE11D48</color>
+    <color name="bitchord_red_light">#FFFF2E4C</color>
 </resources>

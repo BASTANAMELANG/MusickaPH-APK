@@ -20,35 +20,37 @@ import androidx.compose.ui.unit.sp
 import ph.musicka.app.R
 import ph.musicka.app.data.settings.AppFont
 
-// MusickaPH Spotify-inspired accent tokens.
-val AccentRed = Color(0xFF8B5CF6)
-val MusickaViolet = Color(0xFF8B5CF6)
-val MusickaCyan = Color(0xFF22D3EE)
-val MusickaBackgroundDeep = Color(0xFF0A0A0A)
-val MusickaBackground = Color(0xFF121212)
-val MusickaSurface = Color(0xFF181818)
-val MusickaSurfaceVariant = Color(0xFF1E1E1E)
+// MusickaPH Obsidian + Crimson Red accent tokens.
+val AccentRed = Color(0xFFE11D48)
+val MusickaCrimson = Color(0xFFE11D48)
+val MusickaCrimsonBright = Color(0xFFFF2E4C)
+val MusickaViolet = Color(0xFFE11D48)
+val MusickaCyan = Color(0xFFFF2E4C)
+val MusickaBackgroundDeep = Color(0xFF09090B)
+val MusickaBackground = Color(0xFF09090B)
+val MusickaSurface = Color(0xFF121216)
+val MusickaSurfaceVariant = Color(0xFF18181D)
 val MusickaMutedText = Color(0xFFA7A7A7)
 
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = MusickaBackgroundDeep,
-    secondary = MusickaViolet,
+    primary = MusickaCrimson,
+    onPrimary = Color.White,
+    secondary = MusickaCrimsonBright,
     onSecondary = Color.White,
-    tertiary = MusickaCyan,
-    onTertiary = MusickaBackgroundDeep,
+    tertiary = MusickaCrimsonBright,
+    onTertiary = Color.White,
     background = MusickaBackground,
     onBackground = Color.White,
     surface = MusickaSurface,
     onSurface = Color.White,
     surfaceVariant = MusickaSurfaceVariant,
     onSurfaceVariant = MusickaMutedText,
-    outline = Color(0xFF2A2A2A),
+    outline = Color(0x10FFFFFF),
     surfaceContainerLowest = MusickaBackgroundDeep,
     surfaceContainerLow = MusickaBackground,
     surfaceContainer = MusickaSurface,
     surfaceContainerHigh = MusickaSurfaceVariant,
-    surfaceContainerHighest = Color(0xFF282828),
+    surfaceContainerHighest = Color(0xFF222228),
 )
 
 private val LightColors = lightColorScheme(

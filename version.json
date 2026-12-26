@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.0.2",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.2/MusickaPH-v1.0.2.apk",
-  "changelog": "v1.0.2: Strict music-only mode — removed video shelves, video search tab, and HD video player mode; fixed status bar/profile overlaps; added Up Next filtering and bottom list padding.",
+  "versionCode": 4,
+  "versionName": "1.0.3",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.3/MusickaPH-v1.0.3.apk",
+  "changelog": "v1.0.3: Removed legacy PC link and Convert to video option, unified Obsidian + Crimson Red theme accents, added Mini Player progress line & lyrics gradient fade, fixed Now Playing label overlap, improved Vinyl toggle visibility, and cleaned up duplicate lyrics toast.",
   "forceUpdate": false
 }

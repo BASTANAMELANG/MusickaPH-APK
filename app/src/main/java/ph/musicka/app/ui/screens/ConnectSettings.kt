@@ -139,23 +139,6 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
             }
         }
 
-        // No PC app yet: where to get it.
-        val context = LocalContext.current
-        SettingsGroup {
-            SettingsRow(
-                icon = SfIcons.Download,
-                title = stringResource(R.string.connect_download_pc),
-                subtitle = stringResource(R.string.connect_download_pc_subtitle),
-                onClick = {
-                    runCatching {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, PC_APP_URL.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
-                    }
-                },
-            )
-        }
-
         Text(
             text = stringResource(R.string.connect_footer),
             style = MaterialTheme.typography.bodySmall,
@@ -164,9 +147,6 @@ fun ConnectScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) 
         )
     }
 }
-
-/** The BitChord desktop app: its releases are on this page. */
-private const val PC_APP_URL = "https://github.com/TeamBitChord/BitChord-PC"
 
 @Composable
 private fun PairedRow(device: PairedDevice, addons: List<ph.musicka.app.connect.ConnectAddon>, subtitle: String) {

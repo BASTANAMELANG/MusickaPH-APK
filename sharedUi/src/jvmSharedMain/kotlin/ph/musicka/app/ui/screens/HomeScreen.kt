@@ -400,8 +400,14 @@ private fun HomeChipRow(
 @Composable
 private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val fill by animateColorAsState(if (selected) ink else ink.copy(alpha = CHIP_FILL_ALPHA), label = "chipFill")
-    val label by animateColorAsState(if (selected) MaterialTheme.colorScheme.surface else ink, label = "chipLabel")
+    val fill by animateColorAsState(
+        if (selected) Color(0xFFE11D48) else Color(0xFF18181D),
+        label = "chipFill",
+    )
+    val label by animateColorAsState(
+        if (selected) Color.White else ink.copy(alpha = 0.88f),
+        label = "chipLabel",
+    )
     Box(
         modifier = Modifier
             .height(CHIP_HEIGHT)
