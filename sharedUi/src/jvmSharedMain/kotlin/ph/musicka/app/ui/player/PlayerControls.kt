@@ -283,7 +283,7 @@ internal fun PlayerScrubber(
             ) {
                 Text(
                     text = formatTime((shown * durationMs).toLong()),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = timeColor,
                 )
                 Text(
@@ -292,7 +292,7 @@ internal fun PlayerScrubber(
                     } else {
                         "-" + formatTime(durationMs - (shown * durationMs).toLong())
                     },
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = timeColor,
                 )
             }

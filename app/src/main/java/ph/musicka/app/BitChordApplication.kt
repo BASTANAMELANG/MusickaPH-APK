@@ -76,9 +76,23 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         ph.musicka.app.ui.screens.SpeedDialSetting.enabled = AppSettings.homeSpeedDial
         ph.musicka.app.ui.AppUi.install(ph.musicka.app.ui.AndroidAppUiHost)
         val musickaPrefs = getSharedPreferences("musickaph_prefs", MODE_PRIVATE)
+        val savedMode = musickaPrefs.getString("now_playing_view_mode", null)
+            ?.let { runCatching { ph.musicka.app.ui.player.NowPlayingViewMode.valueOf(it) }.getOrNull() }
+            ?: if (musickaPrefs.getBoolean("vinyl_mode", false)) {
+                ph.musicka.app.ui.player.NowPlayingViewMode.VINYL
+            } else {
+                ph.musicka.app.ui.player.NowPlayingViewMode.DEFAULT
+            }
         ph.musicka.app.ui.player.MusickaPreferences.install(
-            initialVinylMode = musickaPrefs.getBoolean("vinyl_mode", false),
-            persistVinylMode = { enabled -> musickaPrefs.edit().putBoolean("vinyl_mode", enabled).apply() },
+            initialViewMode = savedMode,
+            persistViewMode = { mode ->
+                musickaPrefs.edit()
+                    .putString("now_playing_view_mode", mode.name)
+                    .putBoolean("vinyl_mode", mode == ph.musicka.app.ui.player.NowPlayingViewMode.VINYL)
+                    .apply()
+            },
+            initialAmoledBlack = musickaPrefs.getBoolean("amoled_black", false),
+            persistAmoledBlack = { enabled -> musickaPrefs.edit().putBoolean("amoled_black", enabled).apply() },
             initialContentRegion = musickaPrefs.getString("content_region", "PH") ?: "PH",
             persistContentRegion = { region -> musickaPrefs.edit().putString("content_region", region).apply() },
         )

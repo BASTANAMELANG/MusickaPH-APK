@@ -4266,6 +4266,13 @@ fun NowPlayingScreen(
                                     }
                                 }
                             }
+                            val activeViewMode by MusickaPreferences.viewMode.collectAsStateWithLifecycle()
+                            if (!collapsePastHalf && !lyricsOpen && !queueOpen && activeViewMode == NowPlayingViewMode.VINYL) {
+                                VinylTonearmOverlay(
+                                    isPlaying = isPlaying,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                             if (!collapsePastHalf && !lyricsOpen && !queueOpen) {
                                 VinylModeTogglePill(
                                     modifier = Modifier

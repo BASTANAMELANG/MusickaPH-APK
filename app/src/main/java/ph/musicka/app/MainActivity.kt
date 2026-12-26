@@ -476,7 +476,8 @@ class MainActivity : AppCompatActivity() {
             }
             // Enforce MusickaPH's deep dark aesthetic across launch and all screens.
             val darkTheme = true
-            BitChordTheme(darkTheme = darkTheme, font = appFont) {
+            val amoledBlack by ph.musicka.app.ui.player.MusickaPreferences.amoledBlack.collectAsStateWithLifecycle()
+            BitChordTheme(darkTheme = darkTheme, font = appFont, amoledBlack = amoledBlack) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for BitChord, is a page that
                 // paints no background of its own. Everywhere a page is not

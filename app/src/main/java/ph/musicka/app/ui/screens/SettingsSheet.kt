@@ -2375,21 +2375,32 @@ fun SettingsScreen(
         // The version line is the page's colophon, not a setting: it belongs to
         // the whole list, so it goes when the list is narrowed to a few rows.
         if (section == null && searchQuery.isBlank()) {
-            val vinylMode by ph.musicka.app.ui.player.MusickaPreferences.vinylMode.collectAsStateWithLifecycle()
+            val viewMode by ph.musicka.app.ui.player.MusickaPreferences.viewMode.collectAsStateWithLifecycle()
+            val amoledBlack by ph.musicka.app.ui.player.MusickaPreferences.amoledBlack.collectAsStateWithLifecycle()
             val contentRegion by ph.musicka.app.ui.player.MusickaPreferences.contentRegion.collectAsStateWithLifecycle()
             val checkingUpdate by ph.musicka.app.data.UpdateChecker.isChecking.collectAsStateWithLifecycle()
             val updateScope = rememberCoroutineScope()
             SettingsRow(
                 icon = SfIcons.MusicNote,
                 title = "Now Playing Display",
-                subtitle = if (vinylMode) "Spinning Vinyl disc" else "Cover Art (default)",
+                subtitle = "${viewMode.label} (tap to switch)",
+                onClick = {
+                    val modes = ph.musicka.app.ui.player.NowPlayingViewMode.entries
+                    val next = modes[(viewMode.ordinal + 1) % modes.size]
+                    ph.musicka.app.ui.player.MusickaPreferences.setViewMode(next)
+                },
+            )
+            SettingsRow(
+                icon = SfIcons.Album,
+                title = "AMOLED Pure Black",
+                subtitle = if (amoledBlack) "True #000000 OLED background" else "Obsidian #09090B background",
                 trailing = {
                     IosSwitch(
-                        checked = vinylMode,
-                        onCheckedChange = { ph.musicka.app.ui.player.MusickaPreferences.setVinylMode(it) },
+                        checked = amoledBlack,
+                        onCheckedChange = { ph.musicka.app.ui.player.MusickaPreferences.setAmoledBlack(it) },
                     )
                 },
-                onClick = { ph.musicka.app.ui.player.MusickaPreferences.toggleVinylMode() },
+                onClick = { ph.musicka.app.ui.player.MusickaPreferences.setAmoledBlack(!amoledBlack) },
             )
             SettingsRow(
                 icon = SfIcons.Info,

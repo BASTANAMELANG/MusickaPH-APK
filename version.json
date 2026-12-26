@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.4/MusickaPH-v1.0.4.apk",
-  "changelog": "v1.0.4: Fixed Now Playing caption/artwork overlap, hid legacy Connect to PC row, made Spotify playlist import cancelable with PH language chips, added Dynamic Ambient Glow, Mini Player swipe gestures, sleek Sleep Timer, active lyric line highlight, audio quality badge, crisper opaque Bottom Nav Bar, and low-end device performance optimizations.",
+  "versionCode": 6,
+  "versionName": "1.0.5",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.5/MusickaPH-v1.0.5.apk",
+  "changelog": "v1.0.5: Flagship Now Playing view modes (Default / Vinyl / Poster), upgraded Vinyl disc with center album art + Crimson Red ring + animated tonearm, tabular timer numerals, AMOLED Pure Black theme toggle, and refined Obsidian + Crimson polish.",
   "forceUpdate": false
 }

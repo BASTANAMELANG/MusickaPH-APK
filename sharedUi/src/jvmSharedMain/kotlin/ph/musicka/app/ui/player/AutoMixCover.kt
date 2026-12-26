@@ -406,130 +406,224 @@ internal fun DecodedCover(result: DecodedAutoMixCover, modifier: Modifier) {
 
 @Composable
 internal fun AutoMixPlayerCover(art: PlayerArtwork, frames: AutoMixCoverFrames?, modifier: Modifier) {
-    val vinylMode by MusickaPreferences.vinylMode.collectAsState()
-    if (vinylMode) {
-        MusickaVinylDisc(modifier = modifier)
-        // Keep the Coil request loaded so palette extraction and state callbacks stay healthy.
+    val viewMode by MusickaPreferences.viewMode.collectAsState()
+    when (viewMode) {
+        NowPlayingViewMode.VINYL -> {
+            Box(modifier = Modifier.fillMaxSize()) {
+                MusickaVinylDisc(
+                    art = art,
+                    modifier = modifier,
+                )
+            }
+        }
+        NowPlayingViewMode.POSTER -> {
+            Box(modifier = Modifier.fillMaxSize()) {
+                AutoMixCover(frames, Modifier.fillMaxSize(), blur = true) { artworkModifier ->
+                    AsyncImage(
+                        model = art.request,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        onState = art::onState,
+                        modifier = artworkModifier,
+                    )
+                }
+                // Smooth bottom vignette for crisp contrast in Poster mode.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.0f to Color.Transparent,
+                                0.55f to Color.Black.copy(alpha = 0.25f),
+                                1.0f to Color.Black.copy(alpha = 0.82f),
+                            ),
+                        ),
+                )
+            }
+        }
+        NowPlayingViewMode.DEFAULT -> {
+            AutoMixCover(frames, modifier, blur = true) { artworkModifier ->
+                AsyncImage(
+                    model = art.request,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    onState = art::onState,
+                    modifier = artworkModifier,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Custom dark MusickaPH vinyl record disc matching the reference design:
+ * - Concentric grooves with subtle specular sheen
+ * - Circular album cover art centered inside a crisp Crimson Red (#E11D48) ring
+ * - Dark spindle hole
+ */
+@Composable
+internal fun MusickaVinylDisc(
+    art: PlayerArtwork,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = minOf(size.width, size.height) / 2f
+            val bg = Color.Transparent
+            val rim = Color(0xFF141418)
+            val vinyl = Color(0xFF0C0C0E)
+
+            drawRect(bg)
+            drawCircle(color = rim, radius = radius * 0.92f, center = center)
+            drawCircle(
+                color = Color(0xFF2B2B30),
+                radius = radius * 0.91f,
+                center = center,
+                style = Stroke(width = radius * 0.014f),
+            )
+            drawCircle(color = vinyl, radius = radius * 0.86f, center = center)
+
+            // Crisp concentric vinyl grooves
+            val grooveFractions = floatArrayOf(0.80f, 0.74f, 0.68f, 0.62f, 0.56f, 0.50f, 0.44f, 0.39f)
+            val grooveColors = longArrayOf(
+                0xFF26262B, 0xFF1A1A1E, 0xFF28282D, 0xFF1C1C20,
+                0xFF25252A, 0xFF1B1B1F, 0xFF27272C, 0xFF1D1D22,
+            )
+            for (i in grooveFractions.indices) {
+                drawCircle(
+                    color = Color(grooveColors[i]),
+                    radius = radius * grooveFractions[i],
+                    center = center,
+                    style = Stroke(width = maxOf(1f, radius * 0.007f)),
+                )
+            }
+
+            // Opposing specular sheen arcs across grooves
+            val sheenDiameter = radius * 1.40f
+            val sheenTopLeft = Offset(center.x - sheenDiameter / 2f, center.y - sheenDiameter / 2f)
+            val sheenSize = Size(sheenDiameter, sheenDiameter)
+            val sheenStroke = Stroke(width = radius * 0.08f, cap = StrokeCap.Round)
+            drawArc(
+                color = Color.White.copy(alpha = 0.085f),
+                startAngle = 212f,
+                sweepAngle = 56f,
+                useCenter = false,
+                topLeft = sheenTopLeft,
+                size = sheenSize,
+                style = sheenStroke,
+            )
+            drawArc(
+                color = Color.White.copy(alpha = 0.06f),
+                startAngle = 32f,
+                sweepAngle = 56f,
+                useCenter = false,
+                topLeft = sheenTopLeft,
+                size = sheenSize,
+                style = sheenStroke,
+            )
+        }
+
+        // Center circular album artwork with crisp Crimson Red ring
         AsyncImage(
             model = art.request,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             onState = art::onState,
-            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0f },
+            modifier = Modifier
+                .fillMaxSize(0.36f)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .border(
+                    width = 2.5.dp,
+                    color = Color(0xFFE11D48),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                ),
         )
-    } else {
-        AutoMixCover(frames, modifier, blur = true) { artworkModifier ->
-            AsyncImage(
-                model = art.request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onState = art::onState,
-                modifier = artworkModifier,
-            )
-        }
+
+        // Center spindle hole
+        Box(
+            modifier = Modifier
+                .fillMaxSize(0.065f)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Color(0xFF09090B))
+                .border(
+                    width = 1.dp,
+                    color = Color.White.copy(alpha = 0.25f),
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                ),
+        )
     }
 }
 
 /**
- * Custom dark MusickaPH vinyl record disc drawn with crisp vector geometry:
- * concentric grooves, subtle specular sheen, violet-to-cyan gradient center
- * label, and dark spindle hole.
+ * Animated stationary tonearm overlay rendered on top of the spinning vinyl
+ * disc (never rotates with the record). Pivots smoothly onto the grooves while
+ * playing and rests slightly lifted off when paused, tipped in Crimson Red.
  */
 @Composable
-internal fun MusickaVinylDisc(modifier: Modifier = Modifier) {
+internal fun VinylTonearmOverlay(
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val angle by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isPlaying) 22f else 6f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 480),
+        label = "tonearmAngle",
+    )
     Canvas(modifier = modifier.fillMaxSize()) {
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val radius = minOf(size.width, size.height) / 2f
-        val bg = Color(0xFF09090B)
-        val rim = Color(0xFF121216)
-        val vinyl = Color(0xFF0E0E10)
-        val crimson = Color(0xFFE11D48)
-        val crimsonBright = Color(0xFFFF2E4C)
-
-        drawRect(bg)
-        drawCircle(color = rim, radius = radius * 0.90f, center = center)
-        drawCircle(
-            color = Color(0xFF2A2A2A),
-            radius = radius * 0.89f,
-            center = center,
-            style = Stroke(width = radius * 0.015f),
+        val pivot = Offset(size.width * 0.87f, size.height * 0.14f)
+        val armLength = size.height * 0.34f
+        val rad = Math.toRadians((90f + angle).toDouble())
+        val tip = Offset(
+            x = pivot.x + (kotlin.math.cos(rad) * armLength).toFloat(),
+            y = pivot.y + (kotlin.math.sin(rad) * armLength).toFloat(),
         )
-        drawCircle(color = vinyl, radius = radius * 0.84f, center = center)
-
-        // Concentric vinyl grooves
-        val grooveFractions = floatArrayOf(0.76f, 0.68f, 0.60f, 0.52f, 0.44f, 0.37f)
-        val grooveColors = longArrayOf(0xFF232326, 0xFF1D1D20, 0xFF252529, 0xFF1C1C1F, 0xFF242428, 0xFF1F1F23)
-        for (i in grooveFractions.indices) {
-            drawCircle(
-                color = Color(grooveColors[i]),
-                radius = radius * grooveFractions[i],
-                center = center,
-                style = Stroke(width = maxOf(1f, radius * 0.007f)),
-            )
-        }
-
-        // Subtle opposing specular sheen arcs across vinyl grooves
-        val sheenDiameter = radius * 1.36f
-        val sheenTopLeft = Offset(center.x - sheenDiameter / 2f, center.y - sheenDiameter / 2f)
-        val sheenSize = Size(sheenDiameter, sheenDiameter)
-        val sheenStroke = Stroke(width = radius * 0.08f, cap = StrokeCap.Round)
-        drawArc(
-            color = Color.White.copy(alpha = 0.09f),
-            startAngle = 212f,
-            sweepAngle = 56f,
-            useCenter = false,
-            topLeft = sheenTopLeft,
-            size = sheenSize,
-            style = sheenStroke,
+        // Pivot base
+        drawCircle(color = Color(0xFF2B2B32), radius = size.minDimension * 0.042f, center = pivot)
+        drawCircle(color = Color(0xFF141418), radius = size.minDimension * 0.022f, center = pivot)
+        // Arm shaft
+        drawLine(
+            color = Color(0xFFC8C8D0),
+            start = pivot,
+            end = tip,
+            strokeWidth = maxOf(3f, size.minDimension * 0.014f),
+            cap = StrokeCap.Round,
         )
-        drawArc(
-            color = Color.White.copy(alpha = 0.065f),
-            startAngle = 32f,
-            sweepAngle = 56f,
-            useCenter = false,
-            topLeft = sheenTopLeft,
-            size = sheenSize,
-            style = sheenStroke,
+        // Crimson Red cartridge tip
+        val tipDir = Offset(
+            x = kotlin.math.cos(rad).toFloat(),
+            y = kotlin.math.sin(rad).toFloat(),
         )
-
-        // Thin Crimson Red ring around the center label
-        drawCircle(color = Color(0xFF18181D), radius = radius * 0.31f, center = center)
-        drawCircle(
-            color = crimson,
-            radius = radius * 0.295f,
-            center = center,
-            style = Stroke(width = maxOf(2f, radius * 0.018f)),
+        val cartridgeStart = Offset(
+            x = tip.x - tipDir.x * size.minDimension * 0.03f,
+            y = tip.y - tipDir.y * size.minDimension * 0.03f,
         )
-        drawCircle(
-            brush = Brush.linearGradient(
-                colors = listOf(crimson, crimsonBright),
-                start = Offset(center.x - radius * 0.27f, center.y - radius * 0.27f),
-                end = Offset(center.x + radius * 0.27f, center.y + radius * 0.27f),
-            ),
-            radius = radius * 0.27f,
-            center = center,
+        val cartridgeEnd = Offset(
+            x = tip.x + tipDir.x * size.minDimension * 0.032f,
+            y = tip.y + tipDir.y * size.minDimension * 0.032f,
         )
-        drawCircle(
-            color = Color.White.copy(alpha = 0.35f),
-            radius = radius * 0.22f,
-            center = center,
-            style = Stroke(width = maxOf(1f, radius * 0.008f)),
+        drawLine(
+            color = Color(0xFFE11D48),
+            start = cartridgeStart,
+            end = cartridgeEnd,
+            strokeWidth = maxOf(5f, size.minDimension * 0.028f),
+            cap = StrokeCap.Round,
         )
-
-        // Spindle rim & hole
-        drawCircle(color = rim, radius = radius * 0.08f, center = center)
-        drawCircle(color = Color(0xFF0A0A0A), radius = radius * 0.055f, center = center)
     }
 }
 
 /**
  * Smoothly rotates the MusickaPH vinyl record while [isPlaying] is true and
- * [MusickaPreferences.vinylMode] is active, pausing cleanly at its exact current
- * angle when paused. In Cover Art mode, stays crisp and stationary at 0°.
+ * [MusickaPreferences.viewMode] is [NowPlayingViewMode.VINYL], pausing cleanly
+ * at its exact current angle when paused.
  */
 @Composable
 internal fun Modifier.rememberVinylSpin(isPlaying: Boolean): Modifier {
-    val vinylMode by MusickaPreferences.vinylMode.collectAsState()
+    val viewMode by MusickaPreferences.viewMode.collectAsState()
+    val vinylMode = viewMode == NowPlayingViewMode.VINYL
     val rotation = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(isPlaying, vinylMode) {
         if (!vinylMode) {
@@ -557,32 +651,43 @@ internal fun Modifier.rememberVinylSpin(isPlaying: Boolean): Modifier {
 }
 
 /**
- * Discreet floating pill button letting users switch between Cover Art and Vinyl
- * mode directly on the Now Playing screen.
+ * Sleek 3-way segmented pill toggle (`Default` / `Vinyl` / `Poster`) with
+ * semi-transparent dark backdrop and subtle haptic feedback.
  */
 @Composable
 internal fun VinylModeTogglePill(modifier: Modifier = Modifier) {
-    val vinylMode by MusickaPreferences.vinylMode.collectAsState()
+    val viewMode by MusickaPreferences.viewMode.collectAsState()
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val shape = RoundedCornerShape(999.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .clip(shape)
-            .background(Color(0x99000000))
-            .border(width = 0.75.dp, color = Color.White.copy(alpha = 0.22f), shape = shape)
-            .clickable {
-                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
-                MusickaPreferences.toggleVinylMode()
-            }
-            .padding(horizontal = 11.dp, vertical = 6.dp),
+            .background(Color(0xAA09090B))
+            .border(width = 0.75.dp, color = Color.White.copy(alpha = 0.18f), shape = shape)
+            .padding(3.dp),
     ) {
-        Text(
-            text = if (vinylMode) "Vinyl" else "Cover Art",
-            color = Color.White.copy(alpha = 0.95f),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-        )
+        NowPlayingViewMode.entries.forEach { mode ->
+            val selected = mode == viewMode
+            Box(
+                modifier = Modifier
+                    .clip(shape)
+                    .background(if (selected) Color(0xFFE11D48) else Color.Transparent)
+                    .clickable {
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                        MusickaPreferences.setViewMode(mode)
+                    }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = mode.label,
+                    color = if (selected) Color.White else Color.White.copy(alpha = 0.72f),
+                    fontSize = 11.sp,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
