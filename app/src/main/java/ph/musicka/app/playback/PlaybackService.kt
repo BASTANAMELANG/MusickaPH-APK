@@ -10,6 +10,8 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.MediaMetadataRetriever
 import android.media.audiofx.AudioEffect
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.widget.Toast
 import android.os.Bundle
@@ -1974,7 +1976,7 @@ class PlaybackService : MediaLibraryService() {
                     throw java.io.IOException("Direct YouTube resolution timed out for $videoId", e)
                 }
                 val headers = StreamResolver.mediaHeadersFor(streamUrl)
-                TrackLog.d("BitChord", "serving original YouTube version for $videoId", about = videoId)
+                TrackLog.d("MusickaPH", "serving original YouTube version for $videoId", about = videoId)
                 return@Resolver dataSpec.buildUpon()
                     .setUri(Uri.parse(streamUrl))
                     .setHttpRequestHeaders(headers)
@@ -2917,6 +2919,10 @@ class PlaybackService : MediaLibraryService() {
 
         stationActionJob?.cancel()
         stationActionJob = scope.launch {
+            if (!hasUsableInternet()) {
+                TrackLog.d("MusickaPH", "Android Auto station skipped: no validated internet connection", about = seed.videoId)
+                return@launch
+            }
             val radioSeed = seed.copy(radioName = seed.title)
             val related = loadAutoplayTracks(
                 existing = listOf(radioSeed),
@@ -2924,7 +2930,7 @@ class PlaybackService : MediaLibraryService() {
                 limit = INITIAL_STATION_TRACKS,
             ).getOrElse {
                 TrackLog.w(
-                    "BitChord",
+                    "MusickaPH",
                     "Android Auto station failed: ${it.message}",
                     about = seed.videoId,
                 )
@@ -2980,7 +2986,7 @@ class PlaybackService : MediaLibraryService() {
         // the same reason. The toggle is hidden client-side for this, but the
         // command can still arrive from a controller that predates the hide.
         if (ListenTogether.state.value.inParty) {
-            TrackLog.d("BitChord", "version swap ignored: in a Listen Together party", about = currentItem.mediaId)
+            TrackLog.d("MusickaPH", "version swap ignored: in a Listen Together party", about = currentItem.mediaId)
             return
         }
         // Never while Automix is mid-blend: both fades share the same
@@ -2989,13 +2995,13 @@ class PlaybackService : MediaLibraryService() {
         // reverse — Automix arming while a version swap is running — is
         // guarded symmetrically in [createCrossfadeController].
         if (crossfade?.isTransitioning() == true) {
-            TrackLog.d("BitChord", "version swap deferred: Automix is mid-transition", about = currentItem.mediaId)
+            TrackLog.d("MusickaPH", "version swap deferred: Automix is mid-transition", about = currentItem.mediaId)
             return
         }
         // A receiver or watch owns the audio path; swapping the local player
         // underneath it would restart/desync the remote stream.
         if (shouldDeferVersionSwap(remoteSpeakerActive = speakers.active)) {
-            TrackLog.d("BitChord", "version swap deferred: remote speaker is active", about = currentItem.mediaId)
+            TrackLog.d("MusickaPH", "version swap deferred: remote speaker is active", about = currentItem.mediaId)
             return
         }
 
@@ -3125,7 +3131,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             if (!isReady) {
-                TrackLog.w("BitChord", "version swap standby player failed to prepare, applying directly", about = mediaId)
+                TrackLog.w("MusickaPH", "version swap standby player failed to prepare, applying directly", about = mediaId)
                 standbyPlayer.stop()
                 standbyPlayer.clearMediaItems()
                 standbyPlayer.volume = 1f
@@ -4422,6 +4428,20 @@ class PlaybackService : MediaLibraryService() {
         val needed = MAX_QUEUED_AUTOPLAY - queuedAutoplay
         if (needed <= 0) return
         if (autoplaySeed == current.videoId) return
+        if (!hasUsableInternet()) {
+            // Skip background radio metadata requests when offline or behind
+            // an unvalidated network; keep local/cached playback untouched.
+            if (lastAutoplayOfflineLogId != current.videoId) {
+                lastAutoplayOfflineLogId = current.videoId
+                TrackLog.d(
+                    "MusickaPH",
+                    "notification autoplay skipped: no validated internet connection",
+                    about = current.videoId,
+                )
+            }
+            return
+        }
+        lastAutoplayOfflineLogId = null
         autoplaySeed = current.videoId
         autoplayLoadJob = scope.launch {
             var remaining = needed
@@ -4440,6 +4460,11 @@ class PlaybackService : MediaLibraryService() {
                 ) {
                     return@launch
                 }
+                if (!hasUsableInternet()) {
+                    // Release the seed so autoplay can recover when connectivity returns.
+                    autoplaySeed = null
+                    return@launch
+                }
                 val queueSongs = (0 until activePlayer.mediaItemCount)
                     .map { activePlayer.getMediaItemAt(it).toSong() } +
                     activeParty.queue.items.takeIf { activeParty.inParty }.orEmpty().map { it.toSong() }
@@ -4455,13 +4480,24 @@ class PlaybackService : MediaLibraryService() {
                     if (at >= 0) activePlayer.getMediaItemAt(at).toSong() else current
                 }
                 val result = loadAutoplayTracks(existing, seedSong, remaining)
-                val resolved = result.getOrElse {
+                var networkFailure = false
+                val resolved = result.getOrElse { err ->
+                    networkFailure = isUnreachableNetworkError(err)
                     TrackLog.w(
-                        "BitChord",
-                        "notification autoplay failed: ${it.message}",
+                        "MusickaPH",
+                        if (networkFailure) {
+                            "notification autoplay paused: network unreachable (${err::class.simpleName ?: "error"})"
+                        } else {
+                            "notification autoplay failed: ${err.message}"
+                        },
                         about = current.videoId,
                     )
                     emptyList()
+                }
+                if (networkFailure) {
+                    // Back off instead of spamming repeated DNS/network errors.
+                    autoplaySeed = null
+                    return@launch
                 }
                 val latestPlayer = player ?: return@launch
                 val latestParty = ListenTogether.state.value
@@ -4481,7 +4517,7 @@ class PlaybackService : MediaLibraryService() {
                         val landed = topUpPartyAutoplay(current.videoId, resolved)
                         if (!landed) {
                             TrackLog.w(
-                                "BitChord",
+                                "MusickaPH",
                                 "party did not take AutoPlay's tracks; releasing the seed to retry",
                                 about = current.videoId,
                             )
@@ -4581,6 +4617,32 @@ class PlaybackService : MediaLibraryService() {
 
     /** AutoPlay tracks ahead of the current one as of the last queue edit. */
     private var autoplayAheadSeen = 0
+
+    /** Tracks the last song id that logged an offline autoplay skip to avoid log spam. */
+    private var lastAutoplayOfflineLogId: String? = null
+
+    /**
+     * Non-blocking check for a validated internet connection before issuing
+     * background radio/autoplay metadata fetches. A connected Wi-Fi or mobile
+     * network without validated internet access is treated as unavailable.
+     */
+    private fun hasUsableInternet(): Boolean {
+        val connectivity = getSystemService(ConnectivityManager::class.java) ?: return false
+        val capabilities = runCatching {
+            connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+        }.getOrNull() ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    private fun isUnreachableNetworkError(error: Throwable): Boolean {
+        var current: Throwable? = error
+        while (current != null) {
+            if (current is java.net.UnknownHostException) return true
+            current = current.cause
+        }
+        return false
+    }
 
     /** Re-arms AutoPlay when an external queue edit empties or shrinks its tail. */
     private fun refreshAutoplayIfQueueEmpty() {
@@ -4713,7 +4775,7 @@ class PlaybackService : MediaLibraryService() {
                     LikeState.set(videoId, previous)
                     ph.musicka.app.connect.LanConnect.announceLike(videoId, previous)
                     refreshCustomLayouts()
-                    TrackLog.w("BitChord", "notification favorite failed: ${it.message}", about = videoId)
+                    TrackLog.w("MusickaPH", "notification favorite failed: ${it.message}", about = videoId)
                 }
         }
     }
@@ -5258,12 +5320,12 @@ class PlaybackService : MediaLibraryService() {
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                 .getOrNull()
             if (stream == null) {
-                TrackLog.d("BitChord", "no stream to buffer for $mediaId", about = mediaId)
+                TrackLog.d("MusickaPH", "no stream to buffer for $mediaId", about = mediaId)
                 smartBufferFailed += mediaId
                 return@launch
             }
             TrackLog.d(
-                "BitChord",
+                "MusickaPH",
                 "smart buffer stream for $mediaId: ${SmartBufferProtocol.describeUrl(stream.url)}",
                 about = mediaId,
             )
@@ -5274,7 +5336,7 @@ class PlaybackService : MediaLibraryService() {
             // served locally thereafter, including after network loss.
             if (StreamContainer.manifestMimeOf(stream.url) != null) {
                 TrackLog.d(
-                    "BitChord",
+                    "MusickaPH",
                     "manifest stream for $mediaId: segments will be cached on first read",
                     about = mediaId,
                 )
@@ -5308,7 +5370,7 @@ class PlaybackService : MediaLibraryService() {
         if (playerOwned) {
             SmartTrackBuffer.awaitResolvedStream(playbackUri)?.let { return it }
             TrackLog.d(
-                "BitChord",
+                "MusickaPH",
                 "no resolved stream for ${SmartBufferProtocol.describeUrl(playbackUri)} after the wait; falling back",
                 about = mediaId,
             )
@@ -5329,7 +5391,7 @@ class PlaybackService : MediaLibraryService() {
             fallbackStream(mediaId, uri)
         } catch (e: Throwable) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            TrackLog.w("BitChord", "fallback stream for $mediaId failed: ${e.message}", about = mediaId)
+            TrackLog.w("MusickaPH", "fallback stream for $mediaId failed: ${e.message}", about = mediaId)
             null
         }
         // The player may have opened its real stream while the fallback above
@@ -5605,9 +5667,9 @@ class PlaybackService : MediaLibraryService() {
         // player on in between.
         val neverStarted = audibleMediaId != mediaId
         if (verdict != null) {
-            TrackLog.w("BitChord", "$mediaId cannot be played: $verdict", about = mediaId)
+            TrackLog.w("MusickaPH", "$mediaId cannot be played: $verdict", about = mediaId)
         } else if (givingUp) {
-            TrackLog.w("BitChord", "$mediaId has failed $attempts times; leaving it alone", about = mediaId)
+            TrackLog.w("MusickaPH", "$mediaId has failed $attempts times; leaving it alone", about = mediaId)
         }
         // The upgraded rendition goes with the cache entry it lived in, so the
         // marker on the URI would otherwise point at nothing.
@@ -5657,7 +5719,7 @@ class PlaybackService : MediaLibraryService() {
             ?.let { videoId ->
                 StreamChoice.refuseSubstitutes(videoId)
                 TrackLog.w(
-                    "BitChord",
+                    "MusickaPH",
                     "$videoId broke on a substituted stream; YouTube serves it for now",
                     about = mediaId,
                 )
@@ -5697,7 +5759,7 @@ class PlaybackService : MediaLibraryService() {
             withContext(Dispatchers.Main) {
                 val player = this@PlaybackService.player ?: return@withContext
                 if (player.currentMediaItem?.mediaId != mediaId) return@withContext
-                TrackLog.d("BitChord", "retrying $mediaId from ${position}ms")
+                TrackLog.d("MusickaPH", "retrying $mediaId from ${position}ms")
                 // Claimed before the seek, so the transition it may fire is
                 // recognised as this retry rather than read as a fresh start and
                 // handed a fresh attempt budget.
@@ -5900,10 +5962,10 @@ class PlaybackService : MediaLibraryService() {
         if (reopenedUri == playbackUri.toString()) return false
 
         if (beforeRead) {
-            TrackLog.d("BitChord", "opening $mediaId as $mime before reading media", about = mediaId)
+            TrackLog.d("MusickaPH", "opening $mediaId as $mime before reading media", about = mediaId)
         } else {
             TrackLog.w(
-                "BitChord",
+                "MusickaPH",
                 "$mediaId was served a manifest through a progressive source; reopening it as $mime",
                 about = mediaId,
             )
@@ -5979,7 +6041,7 @@ class PlaybackService : MediaLibraryService() {
         if (!neverStarted) return null
         if (consecutiveErrorSkips >= MAX_CONSECUTIVE_SKIPS) {
             TrackLog.w(
-                "BitChord",
+                "MusickaPH",
                 "$MAX_CONSECUTIVE_SKIPS tracks in a row failed to start; " +
                     "this is the queue or the connection, not the track — stopping here",
             )
@@ -6012,10 +6074,10 @@ class PlaybackService : MediaLibraryService() {
         val exoPlayer = player ?: return
         if (exoPlayer.currentMediaItem?.mediaId != mediaId) return
         if (!exoPlayer.hasNextMediaItem()) {
-            TrackLog.w("BitChord", "$reason — and nothing after it in the queue", about = mediaId)
+            TrackLog.w("MusickaPH", "$reason — and nothing after it in the queue", about = mediaId)
             return
         }
-        TrackLog.w("BitChord", "$reason — skipping to the next track", about = mediaId)
+        TrackLog.w("MusickaPH", "$reason — skipping to the next track", about = mediaId)
         exoPlayer.seekToNextMediaItem()
         // No play() here: an error does not clear playWhenReady, so prepare()
         // resumes exactly as far as the listener had asked for. Calling play()
@@ -6119,7 +6181,7 @@ class PlaybackService : MediaLibraryService() {
         }
         upgradeFor = mediaId
         if (alreadyPending) {
-            TrackLog.d("BitChord", "looking again for a better copy of $mediaId", about = mediaId)
+            TrackLog.d("MusickaPH", "looking again for a better copy of $mediaId", about = mediaId)
         }
         upgradeJob = scope.launch(TrackLog.about(mediaId)) {
             // A previous visit to this track already did all the expensive
@@ -6128,7 +6190,7 @@ class PlaybackService : MediaLibraryService() {
             // on disk — so this goes straight to the swap and skips the ten
             // seconds of catalogue searching it would otherwise repeat.
             if (shelved != null) {
-                TrackLog.d("BitChord", "re-offering the upgrade already proved for $mediaId")
+                TrackLog.d("MusickaPH", "re-offering the upgrade already proved for $mediaId")
                 NerdStats.onLosslessRaceStart(mediaId)
                 try {
                     swapIn(mediaId, shelved)
@@ -6229,13 +6291,13 @@ class PlaybackService : MediaLibraryService() {
         if (mediaId in NerdStats.racingLossless.value ||
             (upgradeJob?.isActive == true && upgradeFor == mediaId)
         ) {
-            TrackLog.d("BitChord", "manual upgrade ignored for $mediaId: upgrade already running", about = mediaId)
+            TrackLog.d("MusickaPH", "manual upgrade ignored for $mediaId: upgrade already running", about = mediaId)
             return
         }
         val remaining = manualUpgradeThrottle.tryAcquire(SystemClock.elapsedRealtime())
         if (remaining > 0) {
             TrackLog.d(
-                "BitChord",
+                "MusickaPH",
                 "manual upgrade ignored for $mediaId: ${remaining}ms cooldown remaining",
                 about = mediaId,
             )
@@ -6249,7 +6311,7 @@ class PlaybackService : MediaLibraryService() {
         // answers are discarded. The manifest is intentionally unaffected.
         SourceRegistry.clearCompletedAddonTrackCalls()
         QualityUpgrade.askByHand(mediaId)
-        TrackLog.d("BitChord", "upgrade asked for by hand for $mediaId", about = mediaId)
+        TrackLog.d("MusickaPH", "upgrade asked for by hand for $mediaId", about = mediaId)
         lookForBetterCopy(player)
     }
 
@@ -6379,12 +6441,12 @@ class PlaybackService : MediaLibraryService() {
         // under — see [onCeilingLowered]. Asked again here, where it decides
         // whether the audio is cut, rather than only where it was found.
         if (!SourceRegistry.permitsForPlayback(stream.sourceConfigId)) {
-            TrackLog.d("BitChord", "upgrade dropped: the quality ceiling no longer allows its source", about = mediaId)
+            TrackLog.d("MusickaPH", "upgrade dropped: the quality ceiling no longer allows its source", about = mediaId)
             return
         }
         val at = withContext(Dispatchers.Main) { swapPointFor(mediaId) } ?: return
         if (at.duration > 0 && at.duration - at.position < UPGRADE_MIN_REMAINING_MS) {
-            TrackLog.d("BitChord", "upgrade abandoned: only ${at.duration - at.position}ms of the track left")
+            TrackLog.d("MusickaPH", "upgrade abandoned: only ${at.duration - at.position}ms of the track left")
             return
         }
 
@@ -6478,7 +6540,7 @@ class PlaybackService : MediaLibraryService() {
         withContext(Dispatchers.Main) { crossfade?.msSinceTransition() }?.let { since ->
             if (since < UPGRADE_AFTER_CROSSFADE_MS) {
                 val settle = UPGRADE_AFTER_CROSSFADE_MS - since
-                TrackLog.d("BitChord", "upgrade for $mediaId holding ${settle}ms; a transition just ended")
+                TrackLog.d("MusickaPH", "upgrade for $mediaId holding ${settle}ms; a transition just ended")
                 delay(settle)
             }
         }
@@ -6491,7 +6553,7 @@ class PlaybackService : MediaLibraryService() {
                 // for next time rather than throwing away, exactly like the
                 // "queue moved on" case just below.
                 QualityUpgrade.shelve(mediaId, stream)
-                TrackLog.d("BitChord", "upgrade for $mediaId shelved: a crossfade was still running")
+                TrackLog.d("MusickaPH", "upgrade for $mediaId shelved: a crossfade was still running")
                 return@withContext
             }
             if (now == null) {
@@ -6503,12 +6565,12 @@ class PlaybackService : MediaLibraryService() {
                 // and from the logs "found a FLAC, cached it, swapped nothing"
                 // was indistinguishable from never having looked.
                 QualityUpgrade.shelve(mediaId, stream)
-                TrackLog.d("BitChord", "upgrade for $mediaId proved but the queue moved on; shelved")
+                TrackLog.d("MusickaPH", "upgrade for $mediaId proved but the queue moved on; shelved")
                 return@withContext
             }
             val player = player ?: return@withContext
             if (now.duration > 0 && now.duration - now.position < UPGRADE_MIN_REMAINING_MS) {
-                TrackLog.d("BitChord", "upgrade abandoned: only ${now.duration - now.position}ms of the track left")
+                TrackLog.d("MusickaPH", "upgrade abandoned: only ${now.duration - now.position}ms of the track left")
                 QualityUpgrade.forget(mediaId)
                 return@withContext
             }
@@ -6520,7 +6582,7 @@ class PlaybackService : MediaLibraryService() {
             // into the rendition entry the audition just filled — two files,
             // one key, which is the corruption the audition exists to avoid.
             if (QualityUpgrade.forcedStream(Uri.parse(upgradedUri)) == null) {
-                TrackLog.d("BitChord", "upgrade abandoned: its stream was dropped while it was being proved")
+                TrackLog.d("MusickaPH", "upgrade abandoned: its stream was dropped while it was being proved")
                 return@withContext
             }
             // Not fatal, just slower than intended, and worth being able to see
@@ -6528,7 +6590,7 @@ class PlaybackService : MediaLibraryService() {
             // only lose that race on a connection that is barely keeping up.
             if (now.position > warmedThrough) {
                 TrackLog.d(
-                    "BitChord",
+                    "MusickaPH",
                     "upgrade landing at ${now.position}ms, past the ${warmedThrough}ms warmed for it",
                 )
             }
@@ -6559,7 +6621,7 @@ class PlaybackService : MediaLibraryService() {
             player.seekTo(player.currentMediaItemIndex, now.position)
             player.prepare()
             QualityUpgrade.unshelve(mediaId)
-            TrackLog.d("BitChord", "upgraded to ${stream.format.summary} at ${now.position}ms ($upgradedSourceName)")
+            TrackLog.d("MusickaPH", "upgraded to ${stream.format.summary} at ${now.position}ms ($upgradedSourceName)")
             watchUpgrade(mediaId, now.uri, now.position, now.duration, previousFormat)
             if (QualityUpgrade.continueAfterLossySwap(mediaId)) {
                 // The immediate JioSaavn improvement stays audible while a
@@ -6626,7 +6688,7 @@ class PlaybackService : MediaLibraryService() {
         // unpins the track, and swapping against that item is the whole point.
         // See [OriginalVersion] and [QualityUpgrade.askByHand].
         if (OriginalVersion.isPinned(mediaId)) {
-            TrackLog.d("BitChord", "no swap for $mediaId: it is held on the original", about = mediaId)
+            TrackLog.d("MusickaPH", "no swap for $mediaId: it is held on the original", about = mediaId)
             return null
         }
         return SwapPoint(item, uri, player.currentPosition, player.duration)
@@ -6733,7 +6795,7 @@ class PlaybackService : MediaLibraryService() {
                         is Audition.Ready -> return@withTimeoutOrNull verdict.bufferedTo
                         is Audition.Rejected -> {
                             rejected = true
-                            TrackLog.w("BitChord", "upgrade dropped before it was heard: ${verdict.why}")
+                            TrackLog.w("MusickaPH", "upgrade dropped before it was heard: ${verdict.why}")
                             return@withTimeoutOrNull null
                         }
                         is Audition.Waiting -> {
@@ -6746,7 +6808,7 @@ class PlaybackService : MediaLibraryService() {
             }
             if (result == null && !rejected) withContext(Dispatchers.Main) {
                 TrackLog.w(
-                    "BitChord",
+                    "MusickaPH",
                     "upgrade timeout for $mediaId: source=${manifestMime ?: "progressive"} " +
                         "waitingFor=$waitingFor state=${candidate.playbackState} loading=${candidate.isLoading} " +
                         "durationMs=${candidate.duration} bufferedToMs=${candidate.bufferedPosition} " +
@@ -6759,7 +6821,7 @@ class PlaybackService : MediaLibraryService() {
             }
             result
         } catch (cancelled: CancellationException) {
-            TrackLog.d("BitChord", "upgrade cancelled for $mediaId", about = mediaId)
+            TrackLog.d("MusickaPH", "upgrade cancelled for $mediaId", about = mediaId)
             throw cancelled
         } finally {
             try {
@@ -6770,11 +6832,11 @@ class PlaybackService : MediaLibraryService() {
         }
         val took = SystemClock.elapsedRealtime() - startedAt
         if (warmedThrough == null) {
-            TrackLog.d("BitChord", "upgrade for $mediaId never proved itself in ${took}ms")
+            TrackLog.d("MusickaPH", "upgrade for $mediaId never proved itself in ${took}ms")
             return null
         }
         TrackLog.d(
-            "BitChord",
+            "MusickaPH",
             "upgrade to ${stream.format.summary} proved in ${took}ms, buffered through ${warmedThrough}ms",
         )
         // Media3 locks a cache entry to one writer, and the audition lets go of
@@ -6784,7 +6846,7 @@ class PlaybackService : MediaLibraryService() {
         // the stall [AudioCache]'s key factory documents. Free to wait for: the
         // old stream is still playing.
         delay(AUDITION_RELEASE_MS)
-        TrackLog.d("BitChord", AudioCache.cachedSummary(Uri.parse(upgradedUri)))
+        TrackLog.d("MusickaPH", AudioCache.cachedSummary(Uri.parse(upgradedUri)))
         return warmedThrough
     }
 
@@ -7430,6 +7492,9 @@ class PlaybackService : MediaLibraryService() {
 
     private fun currentSourceName(mediaId: String?, mediaItem: MediaItem?): String? {
         val id = mediaId ?: return null
+        if (Downloads.verifiedSavedUri(id) != null) {
+            return "Downloads"
+        }
         if (isLocalPlayback(id, mediaItem)) {
             return "Local Storage"
         }
@@ -8071,7 +8136,7 @@ class PlaybackService : MediaLibraryService() {
             }
             musicOnlyLookups.remove(video.videoId)
             if (audio == null || audio.videoId == video.videoId || audio.isVideo) {
-                TrackLog.d("BitChord", "music-only: no audio version, playing the original video", about = video.videoId)
+                TrackLog.d("MusickaPH", "music-only: no audio version, playing the original video", about = video.videoId)
                 MusicOnlyPlayback.settle(video.videoId)
             } else if (audio != YtMusicRepository.cachedAudioVersion(video.videoId)) {
                 // An addon match, not the repository's own answer: keep it so
@@ -8116,7 +8181,7 @@ class PlaybackService : MediaLibraryService() {
                 if (found != null) {
                     youtube.cancel()
                     TrackLog.d(
-                        "BitChord",
+                        "MusickaPH",
                         "music-only: addon track '${found.title}' (${found.videoId})",
                         about = video.videoId,
                     )
@@ -8141,7 +8206,7 @@ class PlaybackService : MediaLibraryService() {
             nearby
                 ?.also {
                     TrackLog.d(
-                        "BitChord",
+                        "MusickaPH",
                         "music-only: addon track '${it.title}' (${it.videoId})",
                         about = video.videoId,
                     )
@@ -8151,7 +8216,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun applyMusicOnly(exoPlayer: ExoPlayer, index: Int, item: MediaItem, video: Song, audio: Song) {
-        TrackLog.d("BitChord", "music-only: playing '${audio.title}' (${audio.videoId})", about = video.videoId)
+        TrackLog.d("MusickaPH", "music-only: playing '${audio.title}' (${audio.videoId})", about = video.videoId)
         YtMusicRepository.rememberVideoVersion(audio.videoId, video)
         val replacement = QueueShuffle.withQueueMetadata(
             audio.asMusicOnlyOf(video).toMediaItem(),
@@ -9495,7 +9560,7 @@ class PlaybackService : MediaLibraryService() {
                 activityName = AppSettings.discordActivityName.value,
                 audioQuality = audioQuality,
             ).onFailure {
-                TrackLog.d("BitChord", "Discord presence failed: ${it.message}", about = song.videoId)
+                TrackLog.d("MusickaPH", "Discord presence failed: ${it.message}", about = song.videoId)
             }
         }
     }

@@ -3278,7 +3278,7 @@ fun NowPlayingScreen(
                 val topGradientAlpha = if (playerSubviewOpen) {
                     maxOf(artworkStatusScrimAlpha, SUBVIEW_STATUS_SCRIM_MIN_ALPHA)
                 } else {
-                    maxOf(artworkStatusScrimAlpha, 0.56f).coerceAtMost(0.78f)
+                    maxOf(artworkStatusScrimAlpha, 0.66f).coerceAtMost(0.78f)
                 }
 
                 // Multi-stop smooth falloff keeps status bar icons and the

@@ -61,13 +61,15 @@ import kotlin.coroutines.CoroutineContext
  */
 internal fun redactSensitive(message: String): String {
     var out = message
-    for (pattern in REDACTIONS) out = pattern.replace(out, "$1<redacted>")
+    for (pattern in REDACTIONS) out = pattern.replace(out, "$1[REDACTED]")
     return out
 }
 
 /**
  * Compiled once: every TrackLog line runs through these, playback included.
  * `lsig` is googlevideo's second signature; header values run to end of line.
+ * BotGuard, integrity, and PO-token values are redacted in colon, equals, and
+ * JSON forms so raw or partial token bytes cannot leak into Copy Log.
  */
 private val REDACTIONS = listOf(
     Regex(
@@ -76,6 +78,8 @@ private val REDACTIONS = listOf(
     Regex("""(?i)(authorization:\s*(?:bearer|token|basic)\s+)[^\s,]+"""),
     Regex("""(?i)(x-bitchord-(?:token|proof):\s*)[^\s,]+"""),
     Regex("""(?i)((?:set-)?cookie:\s*)[^\r\n]+"""),
+    Regex("""(?i)("(?:botguardResponse|integrityToken|integrity_token|poToken|po_token|webPoSignalOutput)"\s*:\s*")[^"]*"""),
+    Regex("""(?i)(\b(?:botguardResponse|integrityToken|integrity_token|poToken|po_token|webPoSignalOutput)\s*[:=]\s*["']?)[^\s,&"'\r\n]+"""),
 )
 
 object TrackLog {
@@ -266,9 +270,10 @@ object TrackLog {
         count: Int,
         elsewhere: Int,
     ) = buildString {
-        appendLine("BitChord log — ${song.title} — ${song.artist}")
+        appendLine("MusickaPH log — ${song.title} — ${song.artist}")
         appendLine("id=${song.videoId} duration=${song.durationText ?: "?"} album=${song.albumName ?: "?"}")
         appendLine("playing: ${stats.describe()}")
+        stats?.sourceName?.takeIf { it.isNotBlank() }?.let { appendLine("source=$it") }
         sourcesLine()?.let(::appendLine)
         appendLine(
             "window: ${from?.let { CLOCK.format(Date(it)) } ?: "everything held"} → " +

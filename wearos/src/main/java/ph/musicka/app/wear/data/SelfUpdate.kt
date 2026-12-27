@@ -37,7 +37,7 @@ import ph.musicka.app.wear.WearProtocol as P
  */
 object SelfUpdate {
 
-    private const val TAG = "BitChordWear"
+    private const val TAG = "MusickaPHWear"
     private const val CHANNEL = "updates"
     private const val NOTIFICATION_ID = 2
 
