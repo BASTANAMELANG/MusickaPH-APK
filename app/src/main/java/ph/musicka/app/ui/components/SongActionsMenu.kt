@@ -197,6 +197,7 @@ fun SongActionsMenu(
 ) {
     var showingSongInfo by remember(song.videoId) { mutableStateOf(false) }
     var pickingSleepTimer by remember { mutableStateOf(false) }
+    var showDebugActions by remember(song.videoId) { mutableStateOf(false) }
     // A menu has no pages to swap, so Song Info opens as a dialog.
     if (showingSongInfo) SongInfoDialog(song) { showingSongInfo = false }
     // Neutral rather than the sleeve's colours: the panel floats over the page
@@ -304,12 +305,30 @@ fun SongActionsMenu(
             }
         }
 
-        // The account's rows, or for a device-like song the offline
-        // player's own pair: a heart that files the track under this device's
-        // Liked playlist, and the device's playlists. [likeStatus] is that
-        // playlist's answer there, not YouTube's, and neither needs an account.
-        // Remove stands without an account too: a playlist imported onto
-        // this device is the user's to edit while signed out.
+        // Standard playback & queue actions first so users reach them immediately.
+        if (startsGroup()) IosMenuSeparator()
+        if (!fromQueue) {
+            ActionRow(
+                icon = SfIcons.PlayNext,
+                label = stringResource(R.string.play_next),
+                accent = palette.accent,
+                onClick = onPlayNext,
+            )
+            ActionRow(
+                icon = SfIcons.PlayLast,
+                label = stringResource(R.string.add_to_queue),
+                accent = palette.accent,
+                onClick = onAddToQueue,
+            )
+        }
+        ActionRow(
+            icon = SfIcons.Radio,
+            label = stringResource(R.string.start_radio),
+            accent = palette.accent,
+            onClick = onStartRadio,
+        )
+
+        // Library, playlist, and local/offline file actions.
         if (canRate || onRemoveFromPlaylist != null) {
             if (startsGroup()) IosMenuSeparator()
             if (canRate) {
@@ -328,31 +347,6 @@ fun SongActionsMenu(
                     onClick = it,
                 )
             }
-        }
-
-        // Where the track goes next, and what is kept of it. The file rows
-        // ride in this group rather than one of their own because for a
-        // device file they can all be absent, and a group may not be empty.
-        if (startsGroup()) IosMenuSeparator()
-        ActionRow(
-            icon = SfIcons.Radio,
-            label = stringResource(R.string.start_radio),
-            accent = palette.accent,
-            onClick = onStartRadio,
-        )
-        if (!fromQueue) {
-            ActionRow(
-                icon = SfIcons.PlayNext,
-                label = stringResource(R.string.play_next),
-                accent = palette.accent,
-                onClick = onPlayNext,
-            )
-            ActionRow(
-                icon = SfIcons.PlayLast,
-                label = stringResource(R.string.add_to_queue),
-                accent = palette.accent,
-                onClick = onAddToQueue,
-            )
         }
         DownloadRow(song, palette, isOffline, onDownload)
         onRemoveFromCache?.let {
@@ -397,7 +391,7 @@ fun SongActionsMenu(
 
         // The player's own: about the track playing right now rather than
         // about the song as a thing in a library.
-        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {
+        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null) {
             if (startsGroup()) IosMenuSeparator()
             if (showSleepTimer) {
                 ActionRow(
@@ -428,9 +422,25 @@ fun SongActionsMenu(
                     onClick = it,
                 )
             }
-            // Last: the one row here nobody reaches for by accident.
-            onCopyLog?.let {
-                ActionRow(SfIcons.Bug, stringResource(R.string.copy_log), accent = palette.accent, onClick = it)
+        }
+
+        // Less prominent collapsible Developer / Debug section keeps technical
+        // actions out of the regular user menu while preserving Copy Log.
+        onCopyLog?.let { copyLogAction ->
+            if (startsGroup()) IosMenuSeparator()
+            ActionRow(
+                icon = SfIcons.Bug,
+                label = "Developer / Debug",
+                value = if (showDebugActions) "Hide" else "Show",
+                accent = palette.accent,
+            ) { showDebugActions = !showDebugActions }
+            if (showDebugActions) {
+                ActionRow(
+                    icon = SfIcons.Bug,
+                    label = stringResource(R.string.copy_log),
+                    accent = palette.accent,
+                    onClick = copyLogAction,
+                )
             }
         }
     }

@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -194,12 +195,11 @@ fun FrostedTopBar(
     // Every bounded bar uses the same hairline, whether its pane is blurred or
     // solid. A transparent artwork page has no pane edge for a line to mark.
     val dividerColor by animateColorAsState(
-        targetValue = MaterialTheme.colorScheme.outline.copy(
-            alpha = when {
-                transparentBackdrop -> 0f
-                else -> 0.6f
-            },
-        ),
+        targetValue = when {
+            solidOpaqueBackground != null -> Color.White.copy(alpha = 0.08f)
+            transparentBackdrop -> MaterialTheme.colorScheme.outline.copy(alpha = 0f)
+            else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+        },
         animationSpec = tween(220),
         label = "topBarDivider",
     )
@@ -345,6 +345,21 @@ fun FrostedTopBar(
             }
         }
         HorizontalDivider(thickness = 0.5.dp, color = dividerColor)
+        if (solidOpaqueBackground != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(14.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                solidOpaqueBackground.copy(alpha = 0.85f),
+                                Color.Transparent,
+                            ),
+                        ),
+                    ),
+            )
+        }
         RefreshPuck(refreshing = refreshing, pullFraction = pullFraction)
     }
 }

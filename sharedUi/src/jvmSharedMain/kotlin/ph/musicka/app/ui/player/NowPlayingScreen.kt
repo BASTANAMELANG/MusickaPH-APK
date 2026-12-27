@@ -3278,19 +3278,23 @@ fun NowPlayingScreen(
                 val topGradientAlpha = if (playerSubviewOpen) {
                     maxOf(artworkStatusScrimAlpha, SUBVIEW_STATUS_SCRIM_MIN_ALPHA)
                 } else {
-                    artworkStatusScrimAlpha
+                    maxOf(artworkStatusScrimAlpha, 0.56f).coerceAtMost(0.78f)
                 }
 
-                val steps = 8
-                val gradientColors = remember(topGradientAlpha) {
-                    List(steps) { index ->
-                        val progress = index / (steps - 1).toFloat()
-                        val factor = (1f - progress).toDouble().pow(1.5).toFloat()
-                        Color.Black.copy(alpha = topGradientAlpha * factor)
-                    }
+                // Multi-stop smooth falloff keeps status bar icons and the
+                // "Playing from..." header legible over white, light gray, or
+                // bright red covers without darkening the main artwork below.
+                val topScrimStops = remember(topGradientAlpha) {
+                    arrayOf(
+                        0.00f to Color.Black.copy(alpha = topGradientAlpha),
+                        0.38f to Color.Black.copy(alpha = topGradientAlpha * 0.72f),
+                        0.68f to Color.Black.copy(alpha = topGradientAlpha * 0.34f),
+                        0.86f to Color.Black.copy(alpha = topGradientAlpha * 0.10f),
+                        1.00f to Color.Transparent,
+                    )
                 }
-                val topScrimBrush = remember(gradientColors) {
-                    Brush.verticalGradient(gradientColors)
+                val topScrimBrush = remember(topScrimStops) {
+                    Brush.verticalGradient(colorStops = topScrimStops)
                 }
                 // Painted by the handle strip rather than laid out here — see there.
 
@@ -3453,11 +3457,14 @@ fun NowPlayingScreen(
                             .drawBehind {
                                 // Translated rather than offset: the gradient is laid
                                 // out from the canvas origin, not from the rect's.
+                                // Extend slightly below the header strip so the
+                                // fade clears "Playing from..." with no hard edge.
                                 val above = statusBarTop.toPx()
+                                val tail = 40.dp.toPx()
                                 translate(top = -above) {
                                     drawRect(
                                         brush = topScrimBrush,
-                                        size = Size(size.width, size.height + above),
+                                        size = Size(size.width, size.height + above + tail),
                                     )
                                 }
                             },

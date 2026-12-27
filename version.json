@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.0.6",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.6/MusickaPH-v1.0.6.apk",
-  "changelog": "v1.0.6: Simplified Now Playing layout, improved text contrast on light album covers, and hid legacy App icon picker.",
+  "versionCode": 8,
+  "versionName": "1.0.7",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.0.7/MusickaPH-v1.0.7.apk",
+  "changelog": "v1.0.7: Improved Now Playing top scrim readability, fixed Settings sub-page scroll overlap, removed white startup flash, fixed Library/On Device bottom padding, and cleaned up Song Options menu.",
   "forceUpdate": false
 }

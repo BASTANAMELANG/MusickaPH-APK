@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -42,12 +43,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -456,7 +459,13 @@ internal fun <T> loadedWhole(songs: List<T>, continuation: String?): List<T> =
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Lock the native window floor and system bars to dark immediately so
+        // no white frame can flash before the first Compose frame renders.
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF09090B.toInt()))
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
         // Before the composition, so a cold launch from a widget's artwork has
         // the request already standing by the time BitChordApp first reads it.
         PlayerDeepLink.consume(intent)
@@ -511,7 +520,11 @@ class MainActivity : AppCompatActivity() {
                 // longer exists and a page squeezed to a sliver to pay for it.
                 // A measured constraint cannot be stale — it is the very width
                 // the split is about to be laid out in.
-                BoxWithConstraints(Modifier.fillMaxSize()) {
+                BoxWithConstraints(
+                    Modifier
+                        .fillMaxSize()
+                        .background(windowBackground),
+                ) {
                     BitChordApp(
                         darkTheme = darkTheme,
                         windowWidth = maxWidth,
@@ -2628,9 +2641,10 @@ private fun BitChordApp(
     // under the status bar inset, and that inset varies by device and by window,
     // so a fixed number only ever lines up on the one device it was picked on.
     // See [topBarContentPadding].
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val listPadding = PaddingValues(
         top = topBarContentPadding(),
-        bottom = if (player.song != null) 220.dp else 150.dp,
+        bottom = navBarBottom + if (player.song != null) 204.dp else 128.dp,
     )
 
     // What colour the page currently under the bars is. The fades either end
@@ -4181,9 +4195,24 @@ private fun BitChordApp(
                         // Every page, in either material, uses separated floating
                         // circles over the shared gradient — no full-width pane.
                         transparentBackdrop = true,
-                        solidOpaqueBackground = if (route == null && detail == null && selectedMoodGenre == null && selectedTab == TAB_HOME) {
-                            Color(0xFF09090B)
-                        } else null,
+                        solidOpaqueBackground = when {
+                            route == null && detail == null && selectedMoodGenre == null && selectedTab == TAB_HOME ->
+                                Color(0xFF09090B)
+                            route == AppRoute.Settings ||
+                                route is AppRoute.SettingsSection ||
+                                route is AppRoute.SettingsChoice ||
+                                route == AppRoute.Sources ||
+                                route == AppRoute.AccountScrobbling ||
+                                route == AppRoute.Equalizer ||
+                                route == AppRoute.EqualizerPresets ||
+                                route == AppRoute.ListenTogether ||
+                                route == AppRoute.WearOs ||
+                                route == AppRoute.Connect ||
+                                route == AppRoute.DriveBackup ||
+                                route == AppRoute.DriveDevices ->
+                                MaterialTheme.colorScheme.background
+                            else -> null
+                        },
                         artworkPageChrome = true,
                         backButtonHazeState = hazeState,
                         trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,
