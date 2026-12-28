@@ -1,13 +1,22 @@
 package ph.musicka.app.ui.components
 
 import ph.musicka.app.R
+import ph.musicka.app.ui.theme.smokedCrimsonGlass
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
@@ -35,7 +44,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
@@ -409,15 +417,14 @@ fun MiniPlayer(
             .clip(shape)
             .then(
                 if (reduceDynamicBlur) {
-                    Modifier.background(surfaceColor)
+                    Modifier.smokedCrimsonGlass(shape = shape)
                 } else {
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
                         style = HazeMaterials.thin(surfaceColor),
-                    )
+                    ).smokedCrimsonGlass(shape = shape)
                 },
             )
-            .border(0.5.dp, crimsonAccent.copy(alpha = 0.18f), shape)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
@@ -477,8 +484,14 @@ fun MiniPlayer(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Spacer(Modifier.width(6.dp))
+            MicroAudioPulseWaveform(isPlaying = isPlaying)
+            Spacer(Modifier.width(6.dp))
+            val byaheroMode by AppSettings.byaheroMode.collectAsStateWithLifecycle()
+            val glyphSlotSize = if (byaheroMode) 52.dp else GLYPH_SLOT
+            val glyphSize = if (byaheroMode) 28.dp else GLYPH_SIZE
             if (isLoading) {
-                Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(glyphSlotSize), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.onBackground,
                         strokeWidth = 2.dp,
@@ -492,7 +505,7 @@ fun MiniPlayer(
                         playPauseMotion.onTap()
                         onPlayPause()
                     },
-                    modifier = Modifier.size(GLYPH_SLOT),
+                    modifier = Modifier.size(glyphSlotSize),
                 ) {
                     PlayerPlayPauseGlyph(
                         motion = playPauseMotion,
@@ -502,7 +515,7 @@ fun MiniPlayer(
                         pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(GLYPH_SIZE),
+                        modifier = Modifier.size(glyphSize),
                     )
                 }
             }
@@ -516,7 +529,7 @@ fun MiniPlayer(
                     onNext()
                 },
                 enabled = !controlsLocked,
-                modifier = Modifier.size(GLYPH_SLOT),
+                modifier = Modifier.size(glyphSlotSize),
             ) {
                 MiniPlayerNextGlyph(
                     motion = nextMotion,
@@ -590,3 +603,58 @@ internal fun MiniPlayerNextGlyph(tint: Color, motion: PlayerSkipMotion) {
 }
 
 private val NEXT_GLYPH_SIZE = 25.dp
+
+/**
+ * Micro Audio-Pulse Waveform indicator for the Mini Player.
+ * Animates 4 subtle Crimson bars when audio is actively playing, freezes when paused.
+ */
+@Composable
+fun MicroAudioPulseWaveform(
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+    color: Color = Color(0xFFE11D48),
+) {
+    val bars = 4
+    val transition = rememberInfiniteTransition(label = "microWaveform")
+
+    val anim1 by transition.animateFloat(
+        initialValue = 0.3f, targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(tween(450, easing = LinearEasing), RepeatMode.Reverse),
+        label = "bar1",
+    )
+    val anim2 by transition.animateFloat(
+        initialValue = 0.8f, targetValue = 0.2f,
+        animationSpec = infiniteRepeatable(tween(380, easing = LinearEasing), RepeatMode.Reverse),
+        label = "bar2",
+    )
+    val anim3 by transition.animateFloat(
+        initialValue = 0.4f, targetValue = 0.9f,
+        animationSpec = infiniteRepeatable(tween(520, easing = LinearEasing), RepeatMode.Reverse),
+        label = "bar3",
+    )
+    val anim4 by transition.animateFloat(
+        initialValue = 0.7f, targetValue = 0.3f,
+        animationSpec = infiniteRepeatable(tween(410, easing = LinearEasing), RepeatMode.Reverse),
+        label = "bar4",
+    )
+
+    val scaleFactors = listOf(anim1, anim2, anim3, anim4)
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (i in 0 until bars) {
+            val heightFactor = if (isPlaying) scaleFactors[i] else 0.3f
+            val barHeight = (4 + 10 * heightFactor).dp
+            Box(
+                modifier = Modifier
+                    .width(2.5.dp)
+                    .height(barHeight)
+                    .clip(RoundedCornerShape(1.dp))
+                    .background(color.copy(alpha = if (isPlaying) 0.90f else 0.35f)),
+            )
+        }
+    }
+}

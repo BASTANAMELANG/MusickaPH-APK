@@ -17,6 +17,14 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 import ph.musicka.app.R
 import ph.musicka.app.data.settings.AppFont
 
@@ -26,11 +34,47 @@ val MusickaCrimson = Color(0xFFE11D48)
 val MusickaCrimsonBright = Color(0xFFFF2E4C)
 val MusickaViolet = Color(0xFFE11D48)
 val MusickaCyan = Color(0xFFFF2E4C)
-val MusickaBackgroundDeep = Color(0xFF000000)
-val MusickaBackground = Color(0xFF000000)
+val MusickaBackgroundDeep = Color(0xFF180408)
+val MusickaBackground = Color(0xFF180408)
 val MusickaSurface = Color(0xFF09090B)
 val MusickaSurfaceVariant = Color(0xFF0C0C0F)
 val MusickaMutedText = Color(0xFFA7A7A7)
+
+/**
+ * Three-Layer Smoked Crimson Glass modifier for floating surfaces:
+ * Floating mini-player, bottom sheets, active playing card.
+ *
+ * Diagonal gradient fill: #E11D48 (10% opacity) to #09090B (80% opacity).
+ * Glass-rim border: 0.5.dp brush with Crimson #E11D48 (28% opacity) & White (6%) highlight.
+ */
+fun Modifier.smokedCrimsonGlass(
+    shape: Shape = RoundedCornerShape(22.dp),
+    borderAlpha: Float = 0.28f,
+): Modifier = this
+    .border(
+        width = 0.5.dp,
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFFE11D48).copy(alpha = borderAlpha),
+                Color.White.copy(alpha = 0.06f),
+                Color(0xFFE11D48).copy(alpha = borderAlpha * 0.5f),
+            ),
+            start = Offset.Zero,
+            end = Offset.Infinite,
+        ),
+        shape = shape,
+    )
+    .background(
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFFE11D48).copy(alpha = 0.10f),
+                Color(0xFF09090B).copy(alpha = 0.80f),
+            ),
+            start = Offset.Zero,
+            end = Offset.Infinite,
+        ),
+        shape = shape,
+    )
 
 private val DarkColors = darkColorScheme(
     primary = MusickaCrimson,

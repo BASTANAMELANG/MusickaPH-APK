@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -397,6 +398,8 @@ internal fun LandscapeArtwork(
     onFrameCaptured: (ImageBitmap) -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
+    val spinningVinyl by PlayerSettings.spinningVinyl.collectAsStateWithLifecycle()
+    val vinylActive = spinningVinyl
     val casts = artLoaded || canvasRendered
     // How much of the still the clip is hiding — see [CanvasArtworkPlayer]'s
     // `onCoverChanged`. Only asked under a feather: two feathered layers
@@ -414,16 +417,16 @@ internal fun LandscapeArtwork(
                 // Only cast once there is a picture: on the flat placeholder
                 // tile a shadow reads as a second, darker square.
                 .graphicsLayer {
-                    shadowElevation = if (casts) 14.dp.toPx() * shadowFraction() else 0f
-                    shape = sleeveShape()
+                    shadowElevation = if (casts && !vinylActive) 14.dp.toPx() * shadowFraction() else 0f
+                    shape = if (vinylActive) CircleShape else sleeveShape()
                     // As `.shadow` did: it clips only when it casts.
                     clip = casts
                 }
                 .graphicsLayer {
-                    shape = sleeveShape()
+                    shape = if (vinylActive) CircleShape else sleeveShape()
                     clip = true
                 }
-                .background(Color.Black.copy(alpha = 0.18f)),
+                .background(if (vinylActive) Color.Transparent else Color.Black.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center,
         ) {
             if (!artLoaded && !canvasRendered) {
@@ -438,6 +441,7 @@ internal fun LandscapeArtwork(
                 art = art,
                 frames = autoMixFrames.baseUnderCanvas(canvasPair),
                 isPlaying = isPlaying,
+                showVinyl = vinylActive,
                 // Not drawn under a clip that got there first — see the
                 // portrait sleeve's note on TextureView stacking order.
                 modifier = Modifier

@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "1.1.1",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.1/MusickaPH-v1.1.1.apk",
-  "changelog": "v1.1.1: Maintenance release with vinyl ratio fixes, collapsed Queue header fixes, Settings clarity, and Now Playing Audio Pill.",
+  "versionCode": 14,
+  "versionName": "1.1.2",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.2/MusickaPH-v1.1.2.apk",
+  "changelog": "v1.1.2: Smoked Crimson Glass theme, commute-friendly Byahero Mode, micro audio-pulse waveform, vinyl ratio/header fixes & Now Playing polish.",
   "forceUpdate": false
 }

@@ -290,6 +290,7 @@ fun SettingsScreen(
     val fullBleedArtwork by AppSettings.fullBleedArtwork.collectAsStateWithLifecycle()
     val portraitCoverArt by AppSettings.portraitCoverArt.collectAsStateWithLifecycle()
     val spinningVinyl by AppSettings.spinningVinyl.collectAsStateWithLifecycle()
+    val byaheroMode by AppSettings.byaheroMode.collectAsStateWithLifecycle()
     val fullBleedDetailArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
     val showTotalDuration by AppSettings.showTotalDuration.collectAsStateWithLifecycle()
     val playerTheme by AppSettings.playerTheme.collectAsStateWithLifecycle()
@@ -1512,6 +1513,21 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setSpinningVinyl(!spinningVinyl) },
+                )
+            }
+            val byaheroModeTitle = "Byahero Mode"
+            row(byaheroModeTitle, "commute", "travel", "outdoor", "large", "offline", "byahero") {
+                SettingsRow(
+                    icon = SfIcons.SmartButton,
+                    title = byaheroModeTitle,
+                    subtitle = "Enlarged controls, offline-first indicators & high-contrast commute view",
+                    trailing = {
+                        IosSwitch(
+                            checked = byaheroMode,
+                            onCheckedChange = AppSettings::setByaheroMode,
+                        )
+                    },
+                    onClick = { AppSettings.setByaheroMode(!byaheroMode) },
                 )
             }
             // Listed at every width: the page itself keeps the framed sleeve

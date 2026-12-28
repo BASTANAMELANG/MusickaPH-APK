@@ -586,3 +586,21 @@ if (providers.gradleProperty("bitchord.bundleWear").orNull != "false" && findPro
         variant.sources.assets?.addGeneratedSourceDirectory(bundle, BundleWearApk::outputDir)
     }
 }
+
+/*
+ * Auto-copies the generated production release APK to the project root after assembleProdRelease.
+ * Replaces the destination MusickaPH-v${versionName}.apk in rootProject without deleting previous version releases.
+ */
+tasks.matching { it.name == "assembleProdRelease" }.configureEach {
+    doLast {
+        val rootDir = rootProject.projectDir
+        val apkDir = layout.buildDirectory.dir("outputs/apk/prod/release").get().asFile
+        val universalApk = apkDir.resolve("app-prod-universal-release.apk").takeIf { it.exists() }
+            ?: apkDir.listFiles()?.firstOrNull { it.isFile && it.name.endsWith(".apk") }
+        if (universalApk != null) {
+            val verName = (rootProject.extra["bitchordVersionName"] as? String) ?: "1.1.2"
+            val targetName = "MusickaPH-v$verName.apk"
+            universalApk.copyTo(rootDir.resolve(targetName), overwrite = true)
+        }
+    }
+}

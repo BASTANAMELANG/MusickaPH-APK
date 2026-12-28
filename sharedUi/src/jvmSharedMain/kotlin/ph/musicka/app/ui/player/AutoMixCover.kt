@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -402,14 +403,16 @@ internal fun AutoMixPlayerCover(
         reduceMotion = reduceMotion,
         modifier = modifier,
     ) {
-        AutoMixCover(frames, Modifier.fillMaxSize(), blur = true) { artworkModifier ->
-            AsyncImage(
-                model = art.request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onState = art::onState,
-                modifier = artworkModifier,
-            )
+        key(art.request?.data ?: art.request) {
+            AutoMixCover(frames, Modifier.fillMaxSize(), blur = true) { artworkModifier ->
+                AsyncImage(
+                    model = art.request,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    onState = art::onState,
+                    modifier = artworkModifier,
+                )
+            }
         }
     }
 }

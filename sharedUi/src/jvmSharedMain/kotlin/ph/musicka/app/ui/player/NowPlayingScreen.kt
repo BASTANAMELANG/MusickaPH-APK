@@ -34,6 +34,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -2212,6 +2213,8 @@ fun NowPlayingScreen(
     // so the cover lands on the bar rather than on a ghost of the player.
     val dockFade: () -> Float = { ((dockT() - DOCK_FADE_LEAD) / (1f - DOCK_FADE_LEAD)).coerceIn(0f, 1f) }
     val clipTransitionAlpha: () -> Float = { (1f - 2f * p()).coerceIn(0f, 1f) * dockFade() }
+    val spinningVinyl by PlayerSettings.spinningVinyl.collectAsStateWithLifecycle()
+    val vinylActive = spinningVinyl && !(queueOpen || p() > 0.5f || docking())
 
     // The clip's own frame, standing in for it while the sleeve moves — so
     // opening, closing, and collapsing into the lyrics or the queue carry
@@ -3672,12 +3675,13 @@ fun NowPlayingScreen(
                         // over once the credits row and the gap above it have had
                         // theirs. Sizing it off the width alone is what pushed the
                         // credits down across the scrubber on anything but a phone.
-                        val wantArt = minOf(maxWidth, roomy - ART_TITLE_GAP - HEADER_HEIGHT)
+                        val vinylInset = if (spinningVinyl && !videoMode) 20.dp else 0.dp
+                        val wantArt = minOf(maxWidth - vinylInset, roomy - ART_TITLE_GAP - HEADER_HEIGHT - vinylInset)
                         // Held to what the box has actually got, for the single frame it
                         // takes the gaps below to catch up with a change in their own
                         // height: a sleeve a few dp under for one frame is a better
                         // failure than a credits row overhanging the lyric strip.
-                        val fullArt = minOf(wantArt, maxHeight - ART_TITLE_GAP - HEADER_HEIGHT)
+                        val fullArt = minOf(wantArt, maxHeight - ART_TITLE_GAP - HEADER_HEIGHT - vinylInset)
                             .coerceAtLeast(THUMB_SIZE)
                         // What's left over once the sleeve, the gap and the credits have
                         // had theirs. A few dp on a phone; the better part of a
@@ -4066,12 +4070,12 @@ fun NowPlayingScreen(
                                     // collapse, once the dissolve has all but gone. Let
                                     // go of on the way to the mini player, whose cover
                                     // sits flat in its bar.
-                                    shadowElevation = if (coverLoaded()) {
+                                    shadowElevation = if (coverLoaded() && !vinylActive) {
                                         10.dp.toPx() * (1f - 2f * shown).coerceAtLeast(0f) * dockT()
                                     } else {
                                         0f
                                     }
-                                    shape = dockFrame.cornerShape(sleeveCorner())
+                                    shape = if (vinylActive) CircleShape else dockFrame.cornerShape(sleeveCorner())
                                     // What `.shadow` did: it clips only when it casts.
                                     clip = coverLoaded()
                                 }
@@ -4079,7 +4083,7 @@ fun NowPlayingScreen(
                                     // Clipped a second time, as `.shadow` and then
                                     // `.clip` always did: a card's anti-aliased corners
                                     // come out as they did before the banner moved in.
-                                    shape = dockFrame.cornerShape(sleeveCorner())
+                                    shape = if (vinylActive) CircleShape else dockFrame.cornerShape(sleeveCorner())
                                     clip = true
                                     // The mask below erases part of what this layer
                                     // drew, which it can only do in a buffer of its own.
@@ -4138,15 +4142,17 @@ fun NowPlayingScreen(
                                         // Its own corners only once it is smaller than
                                         // the sleeve; as the whole card it takes the
                                         // sleeve's clip, as it always did.
-                                        shape = TileShape
+                                        shape = if (vinylActive) CircleShape else TileShape
                                         clip = share > 0f
                                     }
                                     .drawWithContent {
                                         // A live hero is behind this sleeve. AutoMix makes the
                                         // sleeve visible again for the incoming still, not its
                                         // square empty-state tile over the outgoing video.
-                                        if (!heroMode || pair?.liveOutgoing != true || stillTakesOver() || gesturePair != null) {
+                                        if (!vinylActive && (!heroMode || pair?.liveOutgoing != true || stillTakesOver() || gesturePair != null)) {
                                             drawRect(Color.Black.copy(alpha = 0.18f))
+                                            drawContent()
+                                        } else {
                                             drawContent()
                                         }
                                     },
@@ -4179,7 +4185,7 @@ fun NowPlayingScreen(
                                 art = art,
                                 frames = autoMixFrames.baseUnderCanvas(pair),
                                 isPlaying = isPlaying,
-                                showVinyl = !(queueOpen || p() > 0.5f),
+                                showVinyl = vinylActive,
                                 // TextureView-backed canvas frames can arrive
                                 // before Coil has decoded the sleeve. Alpha alone
                                 // doesn't hide this layer for that window: a
@@ -4468,7 +4474,7 @@ fun NowPlayingScreen(
                                         constraints.constrainHeight(placeable.height),
                                     ) { placeable.placeRelative(start, 0) }
                                 }
-                                .height(HEADER_HEIGHT)
+                                .heightIn(min = HEADER_HEIGHT)
                                 // Where the dismiss band ends — see its top on the
                                 // artwork above. Taken from the row rather than added up
                                 // from the sleeve so the gap between the two is inside
@@ -5113,8 +5119,8 @@ fun AudioPill(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(Color(0xFF000000).copy(alpha = 0.60f))
-            .border(0.5.dp, Color.White.copy(alpha = 0.15f), CircleShape)
+            .background(Color(0xFF000000).copy(alpha = 0.65f))
+            .border(0.5.dp, Color.White.copy(alpha = 0.20f), CircleShape)
             .padding(horizontal = 10.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -5132,10 +5138,10 @@ fun AudioPill(
                 text = text,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.3.sp,
                 ),
-                color = Color.White.copy(alpha = 0.85f),
+                color = Color.White.copy(alpha = 0.90f),
                 maxLines = 1,
             )
         }

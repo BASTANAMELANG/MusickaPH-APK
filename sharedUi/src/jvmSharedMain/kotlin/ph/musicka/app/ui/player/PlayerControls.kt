@@ -673,9 +673,10 @@ internal fun TransportRow(
     compact: Boolean = false,
     animationsActive: Boolean = true,
 ) {
-    val playSize = if (compact) 58.dp else 74.dp
-    val playTouch = if (compact) 76.dp else 92.dp
-    val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
+    val byaheroMode by PlayerSettings.byaheroMode.collectAsStateWithLifecycle()
+    val playSize = if (byaheroMode) (if (compact) 68.dp else 86.dp) else (if (compact) 58.dp else 74.dp)
+    val playTouch = if (byaheroMode) (if (compact) 86.dp else 104.dp) else (if (compact) 76.dp else 92.dp)
+    val skipSize = if (byaheroMode) (if (compact) 50.dp else 56.dp) else (if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE)
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val previousMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
     val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
