@@ -738,18 +738,29 @@ fun SettingsScreen(
             // tempo, key, structure — so it replaces the manual slider rather
             // than needing it set to anything first.
             if (!smartFade) {
-                val crossfadeTitle = stringResource(R.string.crossfade)
-                row(crossfadeTitle, "fade", "gapless") {
+                val crossfadeTitle = "Smart Crossfade"
+                row(crossfadeTitle, "crossfade", "fade", "gapless", "transition") {
                     BypassedByBitPerfect(bitPerfectReady) {
-                        SliderRow(
+                        SettingsRow(
                             icon = SfIcons.Waves,
                             title = crossfadeTitle,
                             subtitle = stringResource(R.string.crossfade_subtitle),
-                            value = if (crossfade == 0) stringResource(R.string.off) else "${crossfade}s",
-                            sliderValue = crossfade.toFloat(),
-                            onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
-                            valueRange = 0f..12f,
-                            steps = 11,
+                            value = when (crossfade) {
+                                0 -> stringResource(R.string.off)
+                                3 -> "3s"
+                                6 -> "6s"
+                                9 -> "9s"
+                                else -> "${crossfade}s"
+                            },
+                            onClick = {
+                                val next = when (crossfade) {
+                                    0 -> 3
+                                    3 -> 6
+                                    6 -> 9
+                                    else -> 0
+                                }
+                                AppSettings.setCrossfadeSeconds(next)
+                            },
                         )
                     }
                 }

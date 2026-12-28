@@ -211,23 +211,21 @@ private fun layoutStory(
     val top = (height - panelH) / 2f
     val panel = RectF(left, top, left + STORY_PANEL_W, top + panelH)
 
-    // Frosted glass, faked on a software canvas: the backdrop is already a
-    // blur, so a light grey veil — lighter than the frame, as Apple's is — and
-    // a hairline rim read as the same material.
+    // Smoked Crimson Glass panel styling:
     val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    fill.color = 0x12000000
+    fill.color = 0xCC180307.toInt()
     canvas.drawRoundRect(panel, STORY_RADIUS, STORY_RADIUS, fill)
-    fill.color = 0x1FFFFFFF
+    fill.color = 0x338B001D.toInt()
     canvas.drawRoundRect(panel, STORY_RADIUS, STORY_RADIUS, fill)
     val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2f
-        color = 0x1FFFFFFF
+        strokeWidth = 2.5f
+        color = 0x44E11D48.toInt()
     }
     val bandTop = panel.bottom - bandH
     canvas.save()
     canvas.clipPath(Path().apply { addRoundRect(panel, STORY_RADIUS, STORY_RADIUS, Path.Direction.CW) })
-    fill.color = 0x1AFFFFFF
+    fill.color = 0x228B001D.toInt()
     canvas.drawRect(panel.left, bandTop, panel.right, panel.bottom, fill)
     canvas.restore()
     canvas.drawRoundRect(panel, STORY_RADIUS, STORY_RADIUS, rim)
@@ -855,19 +853,40 @@ internal fun renderLyricsShareBackdrop(card: LyricsShareRequest, height: Int): B
  * layer can keep).
  */
 private fun drawPlayerBackdrop(canvas: Canvas, backdrop: ImageBitmap?, height: Float) {
-    canvas.drawColor(Color.BLACK)
-    val source = backdrop?.asAndroidBitmap() ?: return
-    // A software canvas can't draw a hardware bitmap, which is what a layer gives.
-    val image = if (source.config == Bitmap.Config.HARDWARE) {
-        source.copy(Bitmap.Config.ARGB_8888, false) ?: return
-    } else {
-        source
+    // Base Smoked Crimson gradient
+    val crimsonPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = LinearGradient(
+            0f, 0f, CARD_W.toFloat(), height,
+            intArrayOf(0xFF3B0B12.toInt(), 0xFF1C0508.toInt(), 0xFF0D0204.toInt()),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP,
+        )
     }
-    val scale = maxOf(CARD_W / image.width.toFloat(), height / image.height)
-    val w = image.width * scale
-    val h = image.height * scale
-    val dst = RectF((CARD_W - w) / 2f, (height - h) / 2f, (CARD_W + w) / 2f, (height + h) / 2f)
-    canvas.drawBitmap(image, null, dst, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+    canvas.drawRect(0f, 0f, CARD_W.toFloat(), height, crimsonPaint)
+
+    val source = backdrop?.asAndroidBitmap()
+    if (source != null) {
+        val image = if (source.config == Bitmap.Config.HARDWARE) {
+            source.copy(Bitmap.Config.ARGB_8888, false)
+        } else {
+            source
+        }
+        if (image != null) {
+            val scale = maxOf(CARD_W / image.width.toFloat(), height / image.height)
+            val w = image.width * scale
+            val h = image.height * scale
+            val dst = RectF((CARD_W - w) / 2f, (height - h) / 2f, (CARD_W + w) / 2f, (height + h) / 2f)
+            val backdropPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
+                alpha = 180
+            }
+            canvas.drawBitmap(image, null, dst, backdropPaint)
+        }
+    }
+
+    val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xAA2A040A.toInt()
+    }
+    canvas.drawRect(0f, 0f, CARD_W.toFloat(), height, tintPaint)
 }
 
 // ── Fitting ────────────────────────────────────────────────────────────────

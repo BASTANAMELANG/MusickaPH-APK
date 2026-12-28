@@ -39,6 +39,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -121,6 +123,7 @@ fun LibraryScreen(
 ) {
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val onDevice = stringResource(Res.string.on_device)
+    var offlineOnlyFilter by remember { androidx.compose.runtime.mutableStateOf(false) }
     PullToRefresh(
         refreshing = refreshing,
         onRefresh = onRefresh,
@@ -145,10 +148,12 @@ fun LibraryScreen(
             if (signedIn && state is UiState.Success) {
                 item(key = "chips") {
                     LibraryFilterChips(
-                        shelves = state.data.shelves,
+                        shelves = if (offlineOnlyFilter) emptyList() else state.data.shelves,
                         onOpen = { shelf ->
                             onShowAll(if (shelf.title == PLAYLISTS) shelf.pinnedFirst(pinnedPlaylists) else shelf)
                         },
+                        offlineOnly = offlineOnlyFilter,
+                        onToggleOfflineOnly = { offlineOnlyFilter = !offlineOnlyFilter },
                     )
                 }
             }

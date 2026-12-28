@@ -566,16 +566,41 @@ private val SPAM_FEED_KEYWORDS = listOf(
     "reggae album", "slowed", "reverb",
 )
 
+private val REMOVED_SHELF_KEYWORDS = listOf(
+    "popular opm hits",
+    "shorts",
+    "indian music",
+)
+
 /**
  * Sanitizes Home and Explore feed shelves:
- * 1. Replaces raw noisy titles ("Albums & singles", "New albums & singles") with Spotify-style curated OPM section titles ("Popular OPM Hits", "Trending in PH").
- * 2. Filters out spammy compilation items containing keywords (non-stop, compilation, slowed, etc.).
- * 3. Deduplicates items across shelves so no track or album appears twice on the screen.
+ * 1. Completely removes undesirable or spam-heavy shelves ("Popular OPM Hits", "Shorts", "Indian Music").
+ * 2. Replaces raw noisy titles ("Albums & singles", "New albums & singles") with clean section titles ("Trending Releases", "Trending in PH").
+ * 3. Filters out spammy compilation items containing keywords (non-stop, compilation, slowed, etc.).
+ * 4. Deduplicates items across shelves so no track or album appears twice on the screen.
  */
 fun List<HomeShelf>.sanitizeOpmFeed(): List<HomeShelf> {
     val seenItemKeys = mutableSetOf<String>()
 
     return mapNotNull { shelf ->
+        val originalTitleLower = shelf.title.lowercase()
+        if (REMOVED_SHELF_KEYWORDS.any { kw -> originalTitleLower.contains(kw) }) {
+            return@mapNotNull null
+        }
+
+        val cleanTitle = when {
+            shelf.title.equals("New albums & singles", ignoreCase = true) ||
+            shelf.title.equals("New releases", ignoreCase = true) -> "Trending Releases"
+            shelf.title.equals("Albums & singles", ignoreCase = true) ||
+            shelf.title.equals("Featured albums", ignoreCase = true) -> "Trending in PH"
+            else -> shelf.title
+        }
+
+        val cleanTitleLower = cleanTitle.lowercase()
+        if (REMOVED_SHELF_KEYWORDS.any { kw -> cleanTitleLower.contains(kw) }) {
+            return@mapNotNull null
+        }
+
         val filteredItems = shelf.items.filter { item ->
             val titleLower = item.title.lowercase()
             val subtitleLower = item.subtitle.lowercase()
@@ -587,14 +612,6 @@ fun List<HomeShelf>.sanitizeOpmFeed(): List<HomeShelf> {
 
             val itemKey = item.videoId ?: item.browseId ?: (item.title + ":" + item.subtitle)
             seenItemKeys.add(itemKey)
-        }
-
-        val cleanTitle = when {
-            shelf.title.equals("New albums & singles", ignoreCase = true) ||
-            shelf.title.equals("New releases", ignoreCase = true) -> "Popular OPM Hits"
-            shelf.title.equals("Albums & singles", ignoreCase = true) ||
-            shelf.title.equals("Featured albums", ignoreCase = true) -> "Trending in PH"
-            else -> shelf.title
         }
 
         if (filteredItems.isEmpty()) null

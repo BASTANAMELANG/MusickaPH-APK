@@ -22,7 +22,7 @@ object GoogleOneTapAuth {
      */
     suspend fun getGoogleIdToken(context: Context, webClientId: String): GoogleIdTokenCredential? {
         if (webClientId.isBlank()) {
-            Log.w("GoogleOneTapAuth", "Web Client ID is empty; skipping 1-Tap request.")
+            Log.w("GoogleOneTapAuth", "CredentialManager 1-Tap failed: missing serverClientId (Web Client ID is blank).")
             return null
         }
         val credentialManager = CredentialManager.create(context)
@@ -42,13 +42,14 @@ object GoogleOneTapAuth {
             if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 GoogleIdTokenCredential.createFrom(credential.data)
             } else {
+                Log.w("GoogleOneTapAuth", "CredentialManager 1-Tap returned unexpected credential type: ${credential.type}")
                 null
             }
         } catch (e: GetCredentialCancellationException) {
             Log.d("GoogleOneTapAuth", "User cancelled 1-Tap account picker.")
             null
         } catch (e: Exception) {
-            Log.w("GoogleOneTapAuth", "CredentialManager 1-Tap unavailable: ${e.message}")
+            Log.e("GoogleOneTapAuth", "CredentialManager 1-Tap failed [${e.javaClass.name}]: ${e.message}", e)
             null
         }
     }

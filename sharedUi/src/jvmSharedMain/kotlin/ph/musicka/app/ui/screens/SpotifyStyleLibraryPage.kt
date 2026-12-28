@@ -518,18 +518,36 @@ private fun LibraryNoMatches(query: String) {
 internal fun LibraryFilterChips(
     shelves: List<HomeShelf>,
     onOpen: (HomeShelf) -> Unit,
+    offlineOnly: Boolean = false,
+    onToggleOfflineOnly: () -> Unit = {},
 ) {
     val wanted = listOf("Playlists", "Albums", "Artists")
     val chips = wanted.mapNotNull { name ->
         shelves.firstOrNull { it.title.trim().equals(name, ignoreCase = true) }
             ?: if (name == "Playlists") HomeShelf("Playlists", emptyList()) else null
     }
-    if (chips.isEmpty()) return
     LazyRow(
         contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
     ) {
+        item(key = "offline_only_filter") {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(CircleShape)
+                    .background(if (offlineOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onToggleOfflineOnly() }
+                    .padding(horizontal = 14.dp),
+            ) {
+                Text(
+                    text = "Offline Only",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (offlineOnly) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
         items(chips, key = { it.title }) { shelf ->
             val label = when (shelf.title.trim().lowercase()) {
                 "playlists" -> stringResource(Res.string.playlists)

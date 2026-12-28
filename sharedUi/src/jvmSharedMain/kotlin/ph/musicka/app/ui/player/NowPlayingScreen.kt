@@ -12,6 +12,8 @@ import ph.musicka.app.playback.PlaybackPosition
 import ph.musicka.app.sharedui.resources.*
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -577,7 +579,7 @@ private var lastHeroSettled = false
  * the artwork arrives at the mini player: it is fully faded with this share of
  * the way still to go.
  */
-private const val DOCK_FADE_LEAD = 0.35f
+private const val DOCK_FADE_LEAD = 0.45f
 
 /** The least the faded player is drawn at while docking — see the player's fade. */
 private const val DOCK_FADE_FLOOR = 1f / 255f
@@ -2376,9 +2378,13 @@ fun NowPlayingScreen(
         .drawWithContent {
             drawContent()
             if (docking()) {
-                translate(dockFrame.portalLeft, dockFrame.portalTop) {
-                    val portalScale = dockFrame.portalScale
-                    scale(portalScale, portalScale, pivot = Offset.Zero) { drawLayer(sleeveLayer) }
+                val mini = dockFrame.miniInBox
+                val clipBottom = mini?.bottom ?: Float.MAX_VALUE
+                clipRect(left = 0f, top = 0f, right = size.width, bottom = clipBottom) {
+                    translate(dockFrame.portalLeft, dockFrame.portalTop) {
+                        val portalScale = dockFrame.portalScale
+                        scale(portalScale, portalScale, pivot = Offset.Zero) { drawLayer(sleeveLayer) }
+                    }
                 }
             }
         }
@@ -3509,15 +3515,20 @@ fun NowPlayingScreen(
                         // entirely once lyrics or the queue owns the player.
                         if (!hideSongStatus) {
                             WhileShown({ !collapseAlmostDone }) {
-                                PlaybackOriginCaption(
-                                    text = playbackOriginText(song, playedBy),
-                                    onClick = openPlaybackOrigin,
-                                    textAlign = TextAlign.Center,
-                                    contentPadding = PaddingValues(start = PLAYER_GUTTER, end = PLAYER_GUTTER, top = 12.dp, bottom = 10.dp),
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
                                     modifier = Modifier
                                         .align(Alignment.BottomCenter)
                                         .graphicsLayer { alpha = (1f - p()) * spotifyChromeAlpha },
-                                )
+                                ) {
+                                    PlaybackOriginCaption(
+                                        text = playbackOriginText(song, playedBy),
+                                        onClick = openPlaybackOrigin,
+                                        textAlign = TextAlign.Center,
+                                        contentPadding = PaddingValues(start = PLAYER_GUTTER, end = PLAYER_GUTTER, top = 12.dp, bottom = 4.dp),
+                                    )
+                                    NowPlayingQuickChips(modifier = Modifier.padding(bottom = 6.dp))
+                                }
                             }
                         }
                     }
@@ -5144,6 +5155,76 @@ fun AudioPill(
                 color = Color.White.copy(alpha = 0.90f),
                 maxLines = 1,
             )
+        }
+    }
+}
+
+@Composable
+private fun NowPlayingQuickChips(
+    modifier: Modifier = Modifier,
+) {
+    val byaheroMode by PlayerSettings.byaheroMode.collectAsStateWithLifecycle()
+    val deadline by PlayerSettings.sleepTimerDeadline.collectAsStateWithLifecycle()
+    val afterTrack by PlayerSettings.sleepTimerAfterTrack.collectAsStateWithLifecycle()
+
+    var remainingSeconds by remember(deadline) { androidx.compose.runtime.mutableStateOf(0L) }
+    LaunchedEffect(deadline) {
+        if (deadline != null) {
+            remainingSeconds = 60L
+            while (remainingSeconds > 0) {
+                kotlinx.coroutines.delay(1000L)
+                remainingSeconds--
+            }
+        }
+    }
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Byahero Mode Quick Toggle Chip
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(
+                    if (byaheroMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                    else Color.Black.copy(alpha = 0.45f)
+                )
+                .clickable { PlayerSettings.setByaheroMode(!byaheroMode) }
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = if (byaheroMode) "Byahero ON" else "Byahero",
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                color = if (byaheroMode) MaterialTheme.colorScheme.onPrimary else Color.White.copy(alpha = 0.85f),
+            )
+        }
+
+        // Sleep Timer Active Indicator
+        if (afterTrack || (deadline != null && remainingSeconds > 0)) {
+            val timerText = if (afterTrack) {
+                "Ends after track"
+            } else {
+                val mins = remainingSeconds / 60
+                val secs = remainingSeconds % 60
+                val secStr = if (secs < 10) "0$secs" else "$secs"
+                "$mins:$secStr"
+            }
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color(0xFFE11D48).copy(alpha = 0.85f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "Timer: $timerText",
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                    color = Color.White,
+                )
+            }
         }
     }
 }
