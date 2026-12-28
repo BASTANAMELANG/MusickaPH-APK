@@ -214,6 +214,7 @@ import ph.musicka.app.data.sources.TrackMatcher
 import ph.musicka.app.ui.screens.SpotifyCanvasAuthScreen
 import ph.musicka.app.ui.screens.SpotifyLibraryScreen
 import ph.musicka.app.data.spotify.SPOTIFY_PAGE_PREFIX
+import ph.musicka.app.data.model.sanitizeOpmFeed
 import ph.musicka.app.playback.AudioCache
 import ph.musicka.app.playback.LinkRequest
 import ph.musicka.app.playback.MusicLink
@@ -934,10 +935,11 @@ private fun BitChordApp(
     // Only what Home draws: Top Picks reads the unfiltered feed from the view model.
     val visibleHomeState = remember(homeState, hideHomeVideos, hideRecents) {
         val loaded = homeState as? UiState.Success
-        if (loaded != null && (hideHomeVideos || hideRecents)) {
+        if (loaded != null) {
             var shelves = loaded.data
             if (hideRecents) shelves = shelves.filterNot { it.title == YtMusicRepository.RECENT_TITLE }
             if (hideHomeVideos) shelves = shelves.withoutVideos()
+            shelves = shelves.sanitizeOpmFeed()
             UiState.Success(shelves)
         } else {
             homeState
@@ -956,7 +958,12 @@ private fun BitChordApp(
     // A chip's feed goes through the same video filter as the whole one.
     val visibleHomeChipFeed = remember(homeChipFeed, hideHomeVideos) {
         val loaded = homeChipFeed as? UiState.Success
-        if (loaded != null && hideHomeVideos) UiState.Success(loaded.data.withoutVideos()) else homeChipFeed
+        if (loaded != null) {
+            var shelves = loaded.data
+            if (hideHomeVideos) shelves = shelves.withoutVideos()
+            shelves = shelves.sanitizeOpmFeed()
+            UiState.Success(shelves)
+        } else homeChipFeed
     }
     val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
     val topPicks by viewModel.topPicks.collectAsStateWithLifecycle()
@@ -4201,8 +4208,6 @@ private fun BitChordApp(
                         // circles over the shared gradient — no full-width pane.
                         transparentBackdrop = true,
                         solidOpaqueBackground = when {
-                            route == null && detail == null && selectedMoodGenre == null && selectedTab == TAB_HOME ->
-                                Color(0xFF09090B)
                             route == AppRoute.Settings ||
                                 route is AppRoute.SettingsSection ||
                                 route is AppRoute.SettingsChoice ||

@@ -561,6 +561,47 @@ fun List<HomeShelf>.withoutVideos(): List<HomeShelf> = mapNotNull { shelf ->
     if (items.isEmpty()) null else shelf.copy(items = items)
 }
 
+private val SPAM_FEED_KEYWORDS = listOf(
+    "playlist", "non-stop", "nonstop", "compilation",
+    "reggae album", "slowed", "reverb",
+)
+
+/**
+ * Sanitizes Home and Explore feed shelves:
+ * 1. Replaces raw noisy titles ("Albums & singles", "New albums & singles") with Spotify-style curated OPM section titles ("Popular OPM Hits", "Trending in PH").
+ * 2. Filters out spammy compilation items containing keywords (non-stop, compilation, slowed, etc.).
+ * 3. Deduplicates items across shelves so no track or album appears twice on the screen.
+ */
+fun List<HomeShelf>.sanitizeOpmFeed(): List<HomeShelf> {
+    val seenItemKeys = mutableSetOf<String>()
+
+    return mapNotNull { shelf ->
+        val filteredItems = shelf.items.filter { item ->
+            val titleLower = item.title.lowercase()
+            val subtitleLower = item.subtitle.lowercase()
+
+            val isSpam = SPAM_FEED_KEYWORDS.any { kw ->
+                titleLower.contains(kw) || subtitleLower.contains(kw)
+            }
+            if (isSpam) return@filter false
+
+            val itemKey = item.videoId ?: item.browseId ?: (item.title + ":" + item.subtitle)
+            seenItemKeys.add(itemKey)
+        }
+
+        val cleanTitle = when {
+            shelf.title.equals("New albums & singles", ignoreCase = true) ||
+            shelf.title.equals("New releases", ignoreCase = true) -> "Popular OPM Hits"
+            shelf.title.equals("Albums & singles", ignoreCase = true) ||
+            shelf.title.equals("Featured albums", ignoreCase = true) -> "Trending in PH"
+            else -> shelf.title
+        }
+
+        if (filteredItems.isEmpty()) null
+        else shelf.copy(title = cleanTitle, items = filteredItems)
+    }
+}
+
 /**
  * The layout a shelf of [items] gets, as the web player decides it: rows when
  * YouTube itself listed tracks as rows (or the shelf is Listen again, which the

@@ -334,6 +334,7 @@ fun HomeScreen(
                         speedDialGrid = speedDialOn && !chipFeed,
                     )
                     if (loadingMore) feedMoreSkeleton()
+                    item(key = "bottom-clearance-spacer") { Spacer(Modifier.height(36.dp)) }
                 }
             }
         }

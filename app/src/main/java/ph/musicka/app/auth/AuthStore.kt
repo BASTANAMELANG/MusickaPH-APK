@@ -2,6 +2,8 @@ package ph.musicka.app.auth
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 /**
  * Encrypted-at-rest storage for credentials.
@@ -249,7 +251,7 @@ class AuthStore(context: Context) {
 
     fun pendingTransition(): AccountTransition? = transitionJournal.pending()
 
-    fun signOut() {
+    fun signOut(context: android.content.Context? = null) {
         prefs.edit().remove(KEY_COOKIE).remove(KEY_SESSIONS)
             .remove(KEY_ACTIVE_ACCOUNT).remove(KEY_ACTIVE_PROFILE).apply()
         clearChannel()
@@ -259,6 +261,11 @@ class AuthStore(context: Context) {
         // waved straight through as the account just signed out of, with no
         // opportunity to choose another. See [BrowserSession].
         BrowserSession.clearGoogleCookies()
+        context?.let { ctx ->
+            kotlinx.coroutines.MainScope().launch {
+                GoogleOneTapAuth.clearCredentialState(ctx)
+            }
+        }
     }
 
     companion object {

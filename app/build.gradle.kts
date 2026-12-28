@@ -328,6 +328,10 @@ dependencies {
     // Spotify's sign-in: client hints, the X-Requested-With allowlist and a
     // document-start script, none of which the platform WebView API exposes.
     implementation("androidx.webkit:webkit:1.14.0")
+    // Native Google 1-Tap sign-in & credential manager
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // ---- Media playback: Media3 / ExoPlayer ----
