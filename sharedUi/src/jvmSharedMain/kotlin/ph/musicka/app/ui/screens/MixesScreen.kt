@@ -103,7 +103,7 @@ fun MixesScreen(
             contentPadding = contentPadding,
         ) {
             if (title != null) {
-                item(key = "title") {
+                item(key = "header:mixes") {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.displayLarge,

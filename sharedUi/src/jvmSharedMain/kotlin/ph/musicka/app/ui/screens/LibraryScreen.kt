@@ -133,7 +133,7 @@ fun LibraryScreen(
             contentPadding = contentPadding,
         ) {
             if (showTitle) {
-                item {
+                item(key = "header:library") {
                     Text(
                         text = stringResource(Res.string.library),
                         style = MaterialTheme.typography.displayLarge,

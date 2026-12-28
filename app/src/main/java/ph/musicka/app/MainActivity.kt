@@ -3718,7 +3718,10 @@ private fun BitChordApp(
                                         null
                                     },
                                 )
-                            } else when ((destination as? AppDestination.Tab)?.index ?: selectedTab) {
+                            } else {
+                                val currentTab = (destination as? AppDestination.Tab)?.index ?: selectedTab
+                                if (destination !is AppDestination.Tab || currentTab == selectedTab) {
+                                    when (currentTab) {
                                 TAB_HOME -> HomeScreen(
                                     state = if (selectedHomeChip != null) visibleHomeChipFeed else visibleHomeState,
                                     listState = homeListState,
@@ -4075,6 +4078,8 @@ private fun BitChordApp(
                                     links = libraryLinks(),
                                     deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
                                 )
+                                    }
+                                }
                             }
                         }
                         // A pushed page keeps its saved state — a scroll position,
