@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -60,50 +61,58 @@ fun SpinningVinylArtwork(
     val vinylDiscColor = Color(0xFF111115)
 
     Box(
-        modifier = modifier
-            .clip(CircleShape)
-            .background(vinylDiscColor)
-            .border(0.5.dp, crimsonAccent.copy(alpha = 0.20f), CircleShape)
-            .graphicsLayer {
-                rotationZ = rotationAngle
-            },
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        // Vinyl grooves background
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val centerOffset = center
-            val maxRadius = size.minDimension / 2f
-
-            // Concentric vinyl groove rings
-            val grooveRatios = listOf(0.92f, 0.84f, 0.76f, 0.68f, 0.60f)
-            grooveRatios.forEach { ratio ->
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.05f),
-                    radius = maxRadius * ratio,
-                    center = centerOffset,
-                    style = Stroke(width = 1.dp.toPx()),
-                )
-            }
-        }
-
-        // Center Album Artwork Label surrounded by Crimson ring
         Box(
             modifier = Modifier
-                .fillMaxSize(0.50f)
+                .aspectRatio(1f)
+                .fillMaxSize()
                 .clip(CircleShape)
-                .border(2.5.dp, crimsonAccent, CircleShape),
+                .background(vinylDiscColor)
+                .border(0.5.dp, crimsonAccent.copy(alpha = 0.20f), CircleShape)
+                .graphicsLayer {
+                    rotationZ = rotationAngle
+                },
             contentAlignment = Alignment.Center,
         ) {
-            content()
+            // Vinyl grooves background
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val centerOffset = center
+                val maxRadius = size.minDimension / 2f
 
-            // Center spindle hole
+                // Concentric vinyl groove rings
+                val grooveRatios = listOf(0.92f, 0.84f, 0.76f, 0.68f, 0.60f)
+                grooveRatios.forEach { ratio ->
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.05f),
+                        radius = maxRadius * ratio,
+                        center = centerOffset,
+                        style = Stroke(width = 1.dp.toPx()),
+                    )
+                }
+            }
+
+            // Center Album Artwork Label surrounded by Crimson ring
             Box(
                 modifier = Modifier
-                    .size(14.dp)
+                    .fillMaxSize(0.50f)
+                    .aspectRatio(1f)
                     .clip(CircleShape)
-                    .background(Color(0xFF09090B))
-                    .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape),
-            )
+                    .border(2.5.dp, crimsonAccent, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                content()
+
+                // Center spindle hole
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF09090B))
+                        .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape),
+                )
+            }
         }
     }
 }

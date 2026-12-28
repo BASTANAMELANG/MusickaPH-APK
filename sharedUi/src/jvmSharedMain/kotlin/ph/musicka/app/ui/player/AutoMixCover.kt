@@ -391,13 +391,14 @@ internal fun AutoMixPlayerCover(
     frames: AutoMixCoverFrames?,
     modifier: Modifier,
     isPlaying: Boolean = false,
+    showVinyl: Boolean = true,
 ) {
     val spinningVinyl by PlayerSettings.spinningVinyl.collectAsState()
     val reduceMotion by PlayerSettings.reduceAnimation.collectAsState()
 
     SpinningVinylArtwork(
         isPlaying = isPlaying,
-        enabled = spinningVinyl,
+        enabled = spinningVinyl && showVinyl,
         reduceMotion = reduceMotion,
         modifier = modifier,
     ) {

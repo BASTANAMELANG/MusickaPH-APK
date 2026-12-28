@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "1.1.0",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.0/MusickaPH-v1.1.0.apk",
-  "changelog": "v1.1.0: Introduce Spinning Vinyl Now Playing with Crimson center ring & toggle control, plus Obsidian Crimson AMOLED theme with 0.5dp glass-rim borders.",
+  "versionCode": 13,
+  "versionName": "1.1.1",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.1/MusickaPH-v1.1.1.apk",
+  "changelog": "v1.1.1: Maintenance release with vinyl ratio fixes, collapsed Queue header fixes, Settings clarity, and Now Playing Audio Pill.",
   "forceUpdate": false
 }

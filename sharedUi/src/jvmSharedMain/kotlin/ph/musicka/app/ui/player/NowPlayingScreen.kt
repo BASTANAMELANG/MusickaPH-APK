@@ -63,7 +63,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import ph.musicka.app.data.NerdStats
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Close
@@ -1247,6 +1250,7 @@ fun NowPlayingScreen(
     val pastRestartPoint by remember(position) {
         derivedStateOf { position.positionMs > BACK_RESTARTS_AFTER_MS }
     }
+    val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
     // The queue lives inside the player, Apple-style, rather than in a sheet.
     // Read once when this expanded-player instance is created. Every change is
     // written below, so reopening the player (and a process restart) returns to
@@ -4175,6 +4179,7 @@ fun NowPlayingScreen(
                                 art = art,
                                 frames = autoMixFrames.baseUnderCanvas(pair),
                                 isPlaying = isPlaying,
+                                showVinyl = !(queueOpen || p() > 0.5f),
                                 // TextureView-backed canvas frames can arrive
                                 // before Coil has decoded the sleeve. Alpha alone
                                 // doesn't hide this layer for that window: a
@@ -4546,6 +4551,8 @@ fun NowPlayingScreen(
                                             startDelayMillis = if (titleOverflowing) MARQUEE_ARTIST_STAGGER_MS else 0L,
                                             onOpenArtist = onOpenArtist,
                                         )
+                                        Spacer(Modifier.height(4.dp))
+                                        AudioPill(song = song, stats = nerdStats)
                                     }
                                 }
                             }
@@ -5069,4 +5076,68 @@ private suspend fun AwaitPointerEventScope.dragQueueIn(
     }
     onHold(false)
     onSettle(open)
+}
+
+/**
+ * Display-only playback information pill for Now Playing.
+ * Shows actual available codec, bitrate, lossless status, and offline/downloads source indicator dot.
+ */
+@Composable
+fun AudioPill(
+    song: Song?,
+    stats: NerdStats.Snapshot?,
+    modifier: Modifier = Modifier,
+) {
+    val codec = stats?.mimeType?.let { NerdStats.codecLabel(it) }
+        ?: song?.downloadFormat?.takeIf { it.isNotBlank() }
+
+    val bitrate = stats?.bitrateKbps
+    val qualityOrBitrate = when {
+        stats?.isLossless == true -> if (stats.isHiRes) "Hi-Res Lossless" else "Lossless"
+        bitrate != null && bitrate > 0 -> "$bitrate kbps"
+        else -> null
+    }
+
+    val isOfflineOrDownload = song?.localUri != null || song?.localPath != null || song?.downloadFormat != null
+    val sourceLabel = when {
+        song?.downloadFormat != null -> "Downloads"
+        song?.localUri != null || song?.localPath != null -> "Offline"
+        else -> null
+    }
+
+    val parts = listOfNotNull(codec, qualityOrBitrate, sourceLabel).filter { it.isNotBlank() }
+    if (parts.isEmpty()) return
+
+    val text = parts.joinToString(" · ")
+
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(Color(0xFF000000).copy(alpha = 0.60f))
+            .border(0.5.dp, Color.White.copy(alpha = 0.15f), CircleShape)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (isOfflineOrDownload) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFE11D48)),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.3.sp,
+                ),
+                color = Color.White.copy(alpha = 0.85f),
+                maxLines = 1,
+            )
+        }
+    }
 }

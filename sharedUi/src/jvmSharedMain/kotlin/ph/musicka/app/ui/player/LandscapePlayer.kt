@@ -1,5 +1,6 @@
 package ph.musicka.app.ui.player
 
+import ph.musicka.app.data.NerdStats
 import ph.musicka.app.sharedui.resources.*
 
 import androidx.compose.animation.Crossfade
@@ -567,6 +568,7 @@ internal fun LandscapeCredits(
     modifier: Modifier = Modifier,
     iconSize: androidx.compose.ui.unit.Dp = 19.dp,
 ) {
+    val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         SlidingSongInfo(
             song = song,
@@ -603,6 +605,8 @@ internal fun LandscapeCredits(
                     startDelayMillis = if (titleOverflowing) MARQUEE_ARTIST_STAGGER_MS else 0L,
                     onOpenArtist = onOpenArtist,
                 )
+                Spacer(Modifier.height(4.dp))
+                AudioPill(song = song, stats = nerdStats)
             }
         }
         Spacer(Modifier.width(10.dp))
