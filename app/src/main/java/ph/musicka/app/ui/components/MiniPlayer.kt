@@ -383,14 +383,11 @@ fun MiniPlayer(
         active = animationsActive && !isLoading,
         reduceMotion = reduceAnimation,
     )
-    // percent rather than a dp figure, so the corner stays exactly half the
-    // height if the row's contents ever change it — which is what keeps a pill
-    // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
-    // directly below it, so the two shapes are the same family.
-    val shape = RoundedCornerShape(percent = 50)
+    // Pill shape with 22.dp rounded corners to match floating navigation bar.
+    val shape = RoundedCornerShape(22.dp)
     Box(
         modifier = modifier
-            .padding(horizontal = BAR_GUTTER)
+            .padding(horizontal = 12.dp)
             // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
                 pull = pull,
@@ -408,15 +405,15 @@ fun MiniPlayer(
             .clip(shape)
             .then(
                 if (reduceDynamicBlur) {
-                    Modifier.background(MaterialTheme.colorScheme.surface)
+                    Modifier.background(Color(0xFF18181D))
                 } else {
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
-                        style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
+                        style = HazeMaterials.thin(Color(0xFF18181D)),
                     )
                 },
             )
-            .border(0.75.dp, Color.White.copy(alpha = 0.06f), shape)
+            .border(0.5.dp, Color.White.copy(alpha = 0.08f), shape)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
