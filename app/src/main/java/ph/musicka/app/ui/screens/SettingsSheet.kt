@@ -288,6 +288,7 @@ fun SettingsScreen(
     val proxyPort by AppSettings.proxyPort.collectAsStateWithLifecycle()
     val fullBleedArtwork by AppSettings.fullBleedArtwork.collectAsStateWithLifecycle()
     val portraitCoverArt by AppSettings.portraitCoverArt.collectAsStateWithLifecycle()
+    val spinningVinyl by AppSettings.spinningVinyl.collectAsStateWithLifecycle()
     val fullBleedDetailArtwork by AppSettings.fullBleedDetailArtwork.collectAsStateWithLifecycle()
     val showTotalDuration by AppSettings.showTotalDuration.collectAsStateWithLifecycle()
     val playerTheme by AppSettings.playerTheme.collectAsStateWithLifecycle()
@@ -1435,6 +1436,21 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+            val spinningVinylTitle = "Spinning Vinyl"
+            row(spinningVinylTitle, "vinyl", "spinning", "record", "now playing", "disc") {
+                SettingsRow(
+                    icon = SfIcons.RadioButtonChecked,
+                    title = spinningVinylTitle,
+                    subtitle = "Display animated spinning vinyl record on Now Playing",
+                    trailing = {
+                        IosSwitch(
+                            checked = spinningVinyl,
+                            onCheckedChange = AppSettings::setSpinningVinyl,
+                        )
+                    },
+                    onClick = { AppSettings.setSpinningVinyl(!spinningVinyl) },
+                )
             }
             // Listed at every width: the page itself keeps the framed sleeve
             // wherever a square the window's width wouldn't fit — see

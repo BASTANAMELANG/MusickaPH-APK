@@ -386,14 +386,29 @@ internal fun DecodedCover(result: DecodedAutoMixCover, modifier: Modifier) {
 }
 
 @Composable
-internal fun AutoMixPlayerCover(art: PlayerArtwork, frames: AutoMixCoverFrames?, modifier: Modifier) {
-    AutoMixCover(frames, modifier, blur = true) { artworkModifier ->
-        AsyncImage(
-            model = art.request,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            onState = art::onState,
-            modifier = artworkModifier,
-        )
+internal fun AutoMixPlayerCover(
+    art: PlayerArtwork,
+    frames: AutoMixCoverFrames?,
+    modifier: Modifier,
+    isPlaying: Boolean = false,
+) {
+    val spinningVinyl by PlayerSettings.spinningVinyl.collectAsState()
+    val reduceMotion by PlayerSettings.reduceAnimation.collectAsState()
+
+    SpinningVinylArtwork(
+        isPlaying = isPlaying,
+        enabled = spinningVinyl,
+        reduceMotion = reduceMotion,
+        modifier = modifier,
+    ) {
+        AutoMixCover(frames, Modifier.fillMaxSize(), blur = true) { artworkModifier ->
+            AsyncImage(
+                model = art.request,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onState = art::onState,
+                modifier = artworkModifier,
+            )
+        }
     }
 }

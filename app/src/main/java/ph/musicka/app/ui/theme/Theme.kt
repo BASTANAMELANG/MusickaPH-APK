@@ -26,10 +26,10 @@ val MusickaCrimson = Color(0xFFE11D48)
 val MusickaCrimsonBright = Color(0xFFFF2E4C)
 val MusickaViolet = Color(0xFFE11D48)
 val MusickaCyan = Color(0xFFFF2E4C)
-val MusickaBackgroundDeep = Color(0xFF09090B)
-val MusickaBackground = Color(0xFF09090B)
-val MusickaSurface = Color(0xFF121216)
-val MusickaSurfaceVariant = Color(0xFF18181D)
+val MusickaBackgroundDeep = Color(0xFF000000)
+val MusickaBackground = Color(0xFF000000)
+val MusickaSurface = Color(0xFF09090B)
+val MusickaSurfaceVariant = Color(0xFF0C0C0F)
 val MusickaMutedText = Color(0xFFA7A7A7)
 
 private val DarkColors = darkColorScheme(
@@ -45,12 +45,12 @@ private val DarkColors = darkColorScheme(
     onSurface = Color.White,
     surfaceVariant = MusickaSurfaceVariant,
     onSurfaceVariant = MusickaMutedText,
-    outline = Color(0x10FFFFFF),
+    outline = Color(0x30E11D48),
     surfaceContainerLowest = MusickaBackgroundDeep,
     surfaceContainerLow = MusickaBackground,
     surfaceContainer = MusickaSurface,
     surfaceContainerHigh = MusickaSurfaceVariant,
-    surfaceContainerHighest = Color(0xFF222228),
+    surfaceContainerHighest = Color(0xFF18181D),
 )
 
 private val LightColors = lightColorScheme(

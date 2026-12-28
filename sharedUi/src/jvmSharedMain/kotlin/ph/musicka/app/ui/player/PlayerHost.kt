@@ -294,6 +294,8 @@ interface PlayerSettingsSource {
     val fullBleedArtwork: StateFlow<Boolean>
     /** Crops the full-bleed still cover to a 3:4 portrait, as a portrait animated cover is shown. */
     val portraitCoverArt: StateFlow<Boolean>
+    /** Display animated spinning vinyl record presentation on Now Playing. */
+    val spinningVinyl: StateFlow<Boolean>
     val showTotalDuration: StateFlow<Boolean>
     val hideSongStatus: StateFlow<Boolean>
     /** Hides the lyrics preview strip on the main and mini player screens. */
@@ -365,6 +367,7 @@ interface PlayerSettingsSource {
 
     fun setLastPlayerScreen(value: LastPlayerScreen)
     fun setLyricsOffsetMs(value: Int)
+    fun setSpinningVinyl(value: Boolean) {}
     fun setKaraokeEnabled(on: Boolean)
     fun setKaraokeLevel(stem: KaraokeStem, value: Float)
     /** Whether the mix popup is up, so the host lays out [smartMixPreview] for it. */

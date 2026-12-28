@@ -385,9 +385,13 @@ fun MiniPlayer(
     )
     // Pill shape with 22.dp rounded corners to match floating navigation bar.
     val shape = RoundedCornerShape(22.dp)
+    val crimsonAccent = Color(0xFFE11D48)
+    val surfaceColor = Color(0xFF0C0C0F)
     Box(
         modifier = modifier
             .padding(horizontal = 12.dp)
+            // Ambient Crimson Glow behind floating mini-player.
+            .background(crimsonAccent.copy(alpha = 0.08f), shape)
             // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
                 pull = pull,
@@ -405,15 +409,15 @@ fun MiniPlayer(
             .clip(shape)
             .then(
                 if (reduceDynamicBlur) {
-                    Modifier.background(Color(0xFF18181D))
+                    Modifier.background(surfaceColor)
                 } else {
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
-                        style = HazeMaterials.thin(Color(0xFF18181D)),
+                        style = HazeMaterials.thin(surfaceColor),
                     )
                 },
             )
-            .border(0.5.dp, Color.White.copy(alpha = 0.08f), shape)
+            .border(0.5.dp, crimsonAccent.copy(alpha = 0.18f), shape)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.

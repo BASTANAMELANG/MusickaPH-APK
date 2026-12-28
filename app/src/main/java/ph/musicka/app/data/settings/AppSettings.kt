@@ -776,6 +776,9 @@ object AppSettings {
      */
     val portraitCoverArt = MutableStateFlow(false)
 
+    /** Shows animated spinning vinyl record presentation on Now Playing. */
+    val spinningVinyl = MutableStateFlow(true)
+
     /** Shows the track's total duration at the end of the player scrubber. */
     val showTotalDuration = MutableStateFlow(false)
 
@@ -1382,6 +1385,7 @@ object AppSettings {
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, "").orEmpty())
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, true)
         portraitCoverArt.value = prefs.getBoolean(KEY_PORTRAIT_COVER_ART, false)
+        spinningVinyl.value = prefs.getBoolean(KEY_SPINNING_VINYL, true)
         fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
         // The old legacy mesh switch answers until a theme has been picked.
@@ -2208,6 +2212,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_PORTRAIT_COVER_ART, value).apply()
     }
 
+    fun setSpinningVinyl(value: Boolean) {
+        spinningVinyl.value = value
+        prefs.edit().putBoolean(KEY_SPINNING_VINYL, value).apply()
+    }
+
     fun setFullBleedDetailArtwork(value: Boolean) {
         fullBleedDetailArtwork.value = value
         prefs.edit().putBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, value).apply()
@@ -2939,6 +2948,7 @@ object AppSettings {
     private const val KEY_SIGNATURE_API_URL = "signature_api_url"
     private const val KEY_FULL_BLEED_ARTWORK = "full_bleed_artwork"
     private const val KEY_PORTRAIT_COVER_ART = "portrait_cover_art"
+    private const val KEY_SPINNING_VINYL = "spinning_vinyl"
     private const val KEY_FULL_BLEED_DETAIL_ARTWORK = "full_bleed_detail_artwork"
     private const val KEY_SHOW_TOTAL_DURATION = "show_total_duration"
     private const val KEY_PLAYER_THEME = "player_theme"
