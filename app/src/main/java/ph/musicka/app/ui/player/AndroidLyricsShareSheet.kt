@@ -151,7 +151,7 @@ internal fun AndroidLyricsShareSheet(
         failed = false
         saved = false
         runCatching {
-            val paint = lyricsCardPainter(context, request, story, showLogo, transparent = clip != null)
+            val paint = lyricsCardPainter(context, request, story, showLogo, transparent = clip != null, cardStyle = background)
             image = withContext(Dispatchers.Default) { paint.render(null) }
             painter = paint
         }.onFailure { failed = true }
@@ -169,7 +169,7 @@ internal fun AndroidLyricsShareSheet(
         return try {
             // The export lays its own background — the clip, or the backdrop —
             // so the card it is handed is always the bare one.
-            val overlay = lyricsCardPainter(context, request, story, showLogo, transparent = true)
+            val overlay = lyricsCardPainter(context, request, story, showLogo, transparent = true, cardStyle = background)
             exportLyricsVideo(context, request, clip, overlay, portrait = story) { progress ->
                 exportProgress = progress
             }?.also { exported = look to it }
@@ -214,21 +214,20 @@ internal fun AndroidLyricsShareSheet(
                 disabled = if (videoPossible) emptySet() else setOf(0),
             )
 
-            if (asVideo && videoPossible) {
-                // Apple and Spotify are always shown, greyed out when the song
-                // has none; the other providers' clip only when there is one.
-                val choices = ShareBackground.entries.filter {
-                    it != ShareBackground.OTHER || CanvasSource.OTHER in clips
-                }
-                SegmentedControl(
-                    options = choices.map { stringResource(it.label) },
-                    selectedIndex = choices.indexOf(background).coerceAtLeast(0),
-                    onSelect = { background = choices[it] },
-                    disabled = choices.withIndex()
-                        .filter { (_, choice) -> choice.source != null && choice.source !in clips }
-                        .mapTo(HashSet()) { it.index },
-                )
+            // Always display Card Style / Background selector (Gradient, Apple, Spotify).
+            // Never disable choices so the user can switch card styles in Image and Video modes.
+            val choices = ShareBackground.entries.filter {
+                it != ShareBackground.OTHER || CanvasSource.OTHER in clips
             }
+            SegmentedControl(
+                options = choices.map { stringResource(it.label) },
+                selectedIndex = choices.indexOf(background).coerceAtLeast(0),
+                onSelect = {
+                    haptics.play(Haptic.Tap)
+                    background = choices[it]
+                },
+                disabled = emptySet(),
+            )
 
             val bitmap = image
             // The card is only as tall as its lines, so the frame follows it:
@@ -423,7 +422,7 @@ private const val LYRICS_FILE_NAME = "lyrics.png"
  * What the card sits on: the player's gradient, or one of the song's animated
  * covers — which turns Save and Share into a video.
  */
-private enum class ShareBackground(@param:StringRes val label: Int, val source: CanvasSource?) {
+internal enum class ShareBackground(@param:StringRes val label: Int, val source: CanvasSource?) {
     GRADIENT(R.string.lyrics_share_gradient, null),
     APPLE(R.string.lyrics_share_apple_canvas, CanvasSource.APPLE),
     SPOTIFY(R.string.lyrics_share_spotify_canvas, CanvasSource.SPOTIFY),

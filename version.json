@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "1.1.8",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.8/MusickaPH-v1.1.8.apk",
-  "changelog": "v1.1.8: Verified Innertube.accountMenu() session validation, clean sign-out/401 invalidation with Credential Manager state clearing, and Media3 MediaLibrarySession hardening.",
+  "versionCode": 21,
+  "versionName": "1.1.9",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.9/MusickaPH-v1.1.9.apk",
+  "changelog": "v1.1.9: Fixed Google Sign-In stuck loading spinner and WebView fallback state, and fixed Light Mode mood chip contrast on Home.",
   "forceUpdate": false
 }

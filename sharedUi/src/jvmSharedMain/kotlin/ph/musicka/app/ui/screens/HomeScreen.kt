@@ -17,7 +17,9 @@ import ph.musicka.app.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -400,19 +402,32 @@ private fun HomeChipRow(
 
 @Composable
 private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    val isDark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
     val fill by animateColorAsState(
-        if (selected) Color(0xFFE11D48) else Color(0xFF18181D),
+        targetValue = when {
+            selected -> MaterialTheme.colorScheme.primary
+            isDark -> Color(0xFF18181D)
+            else -> MaterialTheme.colorScheme.surfaceVariant
+        },
         label = "chipFill",
     )
     val label by animateColorAsState(
-        if (selected) Color.White else ink.copy(alpha = 0.88f),
+        targetValue = when {
+            selected -> MaterialTheme.colorScheme.onPrimary
+            isDark -> Color.White
+            else -> MaterialTheme.colorScheme.onSurface
+        },
         label = "chipLabel",
     )
+    val borderModifier = if (!selected && !isDark) {
+        Modifier.border(0.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
+    } else Modifier
+
     Box(
         modifier = Modifier
             .height(CHIP_HEIGHT)
             .clip(CircleShape)
+            .then(borderModifier)
             .background(fill)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),

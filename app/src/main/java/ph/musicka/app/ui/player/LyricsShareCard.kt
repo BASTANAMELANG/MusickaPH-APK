@@ -71,7 +71,8 @@ internal suspend fun renderLyricsShareCard(
     showLogo: Boolean = true,
     /** No backdrop: the card alone, to lay over a video of one. */
     transparent: Boolean = false,
-): Bitmap = lyricsCardPainter(context, card, story, showLogo, transparent).render(null)
+    cardStyle: ShareBackground = ShareBackground.GRADIENT,
+): Bitmap = lyricsCardPainter(context, card, story, showLogo, transparent, cardStyle).render(null)
 
 /**
  * The card laid out once, ready to be drawn at any moment of the song.
@@ -87,13 +88,14 @@ internal suspend fun lyricsCardPainter(
     story: Boolean = false,
     showLogo: Boolean = true,
     transparent: Boolean = false,
+    cardStyle: ShareBackground = ShareBackground.GRADIENT,
 ): LyricsCardPainter = withContext(Dispatchers.Default) {
     val type = Fonts(context)
     val cover = card.artworkUrl?.let { loadBitmap(context, it) }
     val layout = if (story) {
-        layoutStory(context, type, card, cover, showLogo, transparent)
+        layoutStory(context, type, card, cover, showLogo, transparent, cardStyle)
     } else {
-        layoutCard(context, type, card, cover, showLogo, transparent)
+        layoutCard(context, type, card, cover, showLogo, transparent, cardStyle)
     }
     LyricsCardPainter(layout, card.lines)
 }
@@ -123,6 +125,7 @@ private fun layoutCard(
     cover: Bitmap?,
     showLogo: Boolean,
     transparent: Boolean,
+    cardStyle: ShareBackground = ShareBackground.GRADIENT,
 ): CardLayout {
     // ── Sizing ──────────────────────────────────────────────────────────────
     // No room is reserved for the words to sit in: they get their own height,
@@ -145,7 +148,7 @@ private fun layoutCard(
 
     val bitmap = Bitmap.createBitmap(CARD_W, cardH.roundToInt(), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    if (!transparent) drawPlayerBackdrop(canvas, card.backdrop, cardH)
+    if (!transparent) drawPlayerBackdrop(canvas, card.backdrop, cardH, cardStyle)
 
     // ── Header ──────────────────────────────────────────────────────────────
     // The mark alone, at the top right — the same one the Replay carries, so
@@ -195,11 +198,12 @@ private fun layoutStory(
     cover: Bitmap?,
     showLogo: Boolean,
     transparent: Boolean,
+    cardStyle: ShareBackground = ShareBackground.GRADIENT,
 ): CardLayout {
     val height = MAX_CARD_H
     val bitmap = Bitmap.createBitmap(CARD_W, height.roundToInt(), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    if (!transparent) drawPlayerBackdrop(canvas, card.backdrop, height)
+    if (!transparent) drawPlayerBackdrop(canvas, card.backdrop, height, cardStyle)
 
     val left = (CARD_W - STORY_PANEL_W) / 2f
     val contentW = STORY_PANEL_W - STORY_PAD * 2
@@ -852,17 +856,35 @@ internal fun renderLyricsShareBackdrop(card: LyricsShareRequest, height: Int): B
  * Black where none was recorded (a full-screen Canvas video draws nothing a
  * layer can keep).
  */
-private fun drawPlayerBackdrop(canvas: Canvas, backdrop: ImageBitmap?, height: Float) {
-    // Base Smoked Crimson gradient
-    val crimsonPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader = LinearGradient(
-            0f, 0f, CARD_W.toFloat(), height,
-            intArrayOf(0xFF3B0B12.toInt(), 0xFF1C0508.toInt(), 0xFF0D0204.toInt()),
-            floatArrayOf(0f, 0.5f, 1f),
-            Shader.TileMode.CLAMP,
-        )
+private fun drawPlayerBackdrop(
+    canvas: Canvas,
+    backdrop: ImageBitmap?,
+    height: Float,
+    cardStyle: ShareBackground = ShareBackground.GRADIENT,
+) {
+    val gradientPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = when (cardStyle) {
+            ShareBackground.APPLE -> LinearGradient(
+                0f, 0f, CARD_W.toFloat(), height,
+                intArrayOf(0xFF2C2C2E.toInt(), 0xFF1C1C1E.toInt(), 0xFF0A0A0C.toInt()),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            ShareBackground.SPOTIFY -> LinearGradient(
+                0f, 0f, CARD_W.toFloat(), height,
+                intArrayOf(0xFF1DB954.toInt().let { Color.argb(0x33, Color.red(it), Color.green(it), Color.blue(it)) }, 0xFF121212.toInt(), 0xFF050505.toInt()),
+                floatArrayOf(0f, 0.4f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            else -> LinearGradient(
+                0f, 0f, CARD_W.toFloat(), height,
+                intArrayOf(0xFF3B0B12.toInt(), 0xFF1C0508.toInt(), 0xFF0D0204.toInt()),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+        }
     }
-    canvas.drawRect(0f, 0f, CARD_W.toFloat(), height, crimsonPaint)
+    canvas.drawRect(0f, 0f, CARD_W.toFloat(), height, gradientPaint)
 
     val source = backdrop?.asAndroidBitmap()
     if (source != null) {
