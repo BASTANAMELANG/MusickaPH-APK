@@ -707,6 +707,14 @@ private fun BitChordApp(
      * signing in, or picking a channel in YouTube Music's own Accounts list.
      */
     var webSession by remember { mutableStateOf<WebSessionMode?>(null) }
+    val handleSignIn: () -> Unit = {
+        playerSheetScope.launch {
+            val cred = ph.musicka.app.auth.GoogleOneTapAuth.getGoogleIdToken(context, "")
+            if (cred == null) {
+                webSession = WebSessionMode.SIGN_IN
+            }
+        }
+    }
     // Replay: the page (a route on the back stack — see [AppNavigator]), the
     // stories over it, and the share sheet over those. Closing one has to
     // reveal what it was opened from.
@@ -2656,7 +2664,7 @@ private fun BitChordApp(
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val listPadding = PaddingValues(
         top = topBarContentPadding(),
-        bottom = navBarBottom + if (player.song != null) 204.dp else 128.dp,
+        bottom = navBarBottom + if (player.song != null) 216.dp else 136.dp,
     )
 
     // What colour the page currently under the bars is. The fades either end
@@ -3368,7 +3376,7 @@ private fun BitChordApp(
                                     channelName = selectedChannelName,
                                     onSignIn = {
                                         navigator.clear()
-                                        webSession = WebSessionMode.SIGN_IN
+                                        handleSignIn()
                                     },
                                     onSwitchChannel = {
                                         viewModel.loadChannels()
@@ -3741,7 +3749,7 @@ private fun BitChordApp(
                                     isPlaying = player.isPlaying,
                                     title = stringResource(R.string.listen_now),
                                     signedIn = signedIn,
-                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                    onSignIn = handleSignIn,
                                     onItemClick = { item, shelfTitle ->
                                         val song = shelfSong(item)
                                         // Hoisted because ShelfItem lives in :shared, and
@@ -4050,7 +4058,7 @@ private fun BitChordApp(
                                     },
                                     onItemLongPress = onShelfLongPress,
                                     onRetry = viewModel::loadMixes,
-                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                    onSignIn = handleSignIn,
                                     refreshing = MainViewModel.Feed.MIXES in refreshing,
                                     onRefresh = { viewModel.refresh(MainViewModel.Feed.MIXES) },
                                     pullState = mixesPull,
@@ -4081,7 +4089,7 @@ private fun BitChordApp(
                                             },
                                         )
                                     },
-                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                    onSignIn = handleSignIn,
                                     onRetry = viewModel::loadLibrary,
                                     refreshing = MainViewModel.Feed.LIBRARY in refreshing,
                                     onRefresh = { viewModel.refresh(MainViewModel.Feed.LIBRARY) },
@@ -5940,7 +5948,7 @@ private fun BitChordApp(
                     ListenTogether.nickname().ifBlank { account?.name.orEmpty() }
                 },
                 onNameChosen = ListenTogether::setNickname,
-                onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                onSignIn = handleSignIn,
                 onFinish = AppSettings::setOnboardingComplete,
             )
         }

@@ -562,8 +562,14 @@ fun List<HomeShelf>.withoutVideos(): List<HomeShelf> = mapNotNull { shelf ->
 }
 
 private val SPAM_FEED_KEYWORDS = listOf(
-    "playlist", "non-stop", "nonstop", "compilation",
-    "reggae album", "slowed", "reverb",
+    "non-stop", "nonstop", "reggae album compilation", "slowed + reverb",
+    "full album compilation", "greatest hits compilation",
+)
+
+private val SPAM_CHANNEL_KEYWORDS = listOf(
+    "muzikaph",
+    "sunday grit ph",
+    "muziekero",
 )
 
 private val REMOVED_SHELF_KEYWORDS = listOf(
@@ -580,14 +586,14 @@ data class ItemValidationResult(
 )
 
 /**
- * Validates one home shelf item:
- * - REJECTED: Blank titles, spam compilation keywords, or duplicate keys.
- * - UNVERIFIED: Missing artwork (still preserved if title/subtitle metadata is valid).
- * - ACCEPTED: Valid metadata and artwork.
+ * Validates one home shelf item with metadata normalization:
+ * - REJECTED: Blank titles, spam compilation patterns, suspicious channels (MuzikaPH, etc.), or duplicate track/album entries.
+ * - UNVERIFIED: Missing artwork thumbnail (preserved in feed if title/subtitle is legitimate).
+ * - ACCEPTED: Valid release metadata and artwork.
  */
 fun validateShelfItem(item: ShelfItem, seenItemKeys: MutableSet<String>): ItemValidationResult {
-    val titleClean = item.title.trim()
-    val subtitleClean = item.subtitle.trim()
+    val titleClean = item.title.trim().replace(Regex("\\s+"), " ")
+    val subtitleClean = item.subtitle.trim().replace(Regex("\\s+"), " ")
     if (titleClean.isEmpty() && subtitleClean.isEmpty()) {
         return ItemValidationResult(ItemValidationOutcome.REJECTED, "Blank title and subtitle")
     }
@@ -599,12 +605,19 @@ fun validateShelfItem(item: ShelfItem, seenItemKeys: MutableSet<String>): ItemVa
         titleLower.contains(kw) || subtitleLower.contains(kw)
     }
     if (matchedSpamKw != null) {
-        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Spam keyword match: '$matchedSpamKw'")
+        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Spam pattern match: '$matchedSpamKw'")
+    }
+
+    val matchedSpamChannel = SPAM_CHANNEL_KEYWORDS.firstOrNull { kw ->
+        titleLower.contains(kw) || subtitleLower.contains(kw)
+    }
+    if (matchedSpamChannel != null) {
+        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Spam channel/source match: '$matchedSpamChannel'")
     }
 
     val itemKey = item.videoId ?: item.browseId ?: "$titleLower:$subtitleLower"
     if (seenItemKeys.contains(itemKey)) {
-        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Duplicate item entry: '$itemKey'")
+        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Duplicate entry: '$itemKey'")
     }
 
     seenItemKeys.add(itemKey)

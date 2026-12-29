@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "1.1.5",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.5/MusickaPH-v1.1.5.apk",
-  "changelog": "v1.1.5: Fixed Light/Dark/System theme switching, Now Playing Byahero chip overlap, track skip title/artist dimming, and Trending PH item-level feed validation.",
+  "versionCode": 18,
+  "versionName": "1.1.6",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.6/MusickaPH-v1.1.6.apk",
+  "changelog": "v1.1.6: Fixed Mini Player Light Mode contrast and smokedCrimsonGlass tinting, added dynamic bottom scroll clearance, added Trending PH spam-channel filtering, and wired Credential Manager sign-in entrypoint.",
   "forceUpdate": false
 }

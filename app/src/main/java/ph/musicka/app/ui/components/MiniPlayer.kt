@@ -2,6 +2,7 @@ package ph.musicka.app.ui.components
 
 import ph.musicka.app.R
 import ph.musicka.app.ui.theme.smokedCrimsonGlass
+import androidx.compose.ui.graphics.luminance
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -394,12 +395,14 @@ fun MiniPlayer(
     // Pill shape with 22.dp rounded corners to match floating navigation bar.
     val shape = RoundedCornerShape(22.dp)
     val crimsonAccent = Color(0xFFE11D48)
-    val surfaceColor = Color(0xFF0C0C0F)
+    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
+    val surfaceColor = if (isDarkTheme) Color(0xFF0C0C0F) else MaterialTheme.colorScheme.surface
+    val contentColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
     Box(
         modifier = modifier
             .padding(horizontal = 12.dp)
             // Ambient Crimson Glow behind floating mini-player.
-            .background(crimsonAccent.copy(alpha = 0.08f), shape)
+            .background(crimsonAccent.copy(alpha = if (isDarkTheme) 0.08f else 0.04f), shape)
             // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
                 pull = pull,
@@ -417,12 +420,12 @@ fun MiniPlayer(
             .clip(shape)
             .then(
                 if (reduceDynamicBlur) {
-                    Modifier.smokedCrimsonGlass(shape = shape)
+                    Modifier.smokedCrimsonGlass(shape = shape, isDark = isDarkTheme)
                 } else {
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
                         style = HazeMaterials.thin(surfaceColor),
-                    ).smokedCrimsonGlass(shape = shape)
+                    ).smokedCrimsonGlass(shape = shape, isDark = isDarkTheme)
                 },
             )
             // Deliberately silent: the whole bar is the target, so it catches
@@ -474,7 +477,7 @@ fun MiniPlayer(
                 ExplicitSongTitle(
                     song = song,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = contentColor,
                     badgeColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     fadeOverflow = true,
                 )
@@ -493,7 +496,7 @@ fun MiniPlayer(
             if (isLoading) {
                 Box(Modifier.size(glyphSlotSize), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = contentColor,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(SPINNER_SIZE),
                     )
@@ -514,7 +517,7 @@ fun MiniPlayer(
                         playPainter = rememberVectorPainter(Icons.Rounded.PlayArrow),
                         pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = MaterialTheme.colorScheme.onBackground,
+                        tint = contentColor,
                         modifier = Modifier.size(glyphSize),
                     )
                 }
@@ -533,7 +536,7 @@ fun MiniPlayer(
             ) {
                 MiniPlayerNextGlyph(
                     motion = nextMotion,
-                    tint = MaterialTheme.colorScheme.onBackground
+                    tint = contentColor
                         .copy(alpha = if (controlsLocked) 0.3f else 1f),
                 )
             }

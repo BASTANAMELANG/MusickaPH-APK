@@ -43,38 +43,40 @@ val MusickaMutedText = Color(0xFFA7A7A7)
 /**
  * Three-Layer Smoked Crimson Glass modifier for floating surfaces:
  * Floating mini-player, bottom sheets, active playing card.
- *
- * Diagonal gradient fill: #E11D48 (10% opacity) to #09090B (80% opacity).
- * Glass-rim border: 0.5.dp brush with Crimson #E11D48 (28% opacity) & White (6%) highlight.
+ * Dynamically adjusts surface tint and highlight for Light & Dark theme contrast.
  */
 fun Modifier.smokedCrimsonGlass(
     shape: Shape = RoundedCornerShape(22.dp),
     borderAlpha: Float = 0.28f,
-): Modifier = this
-    .border(
-        width = 0.5.dp,
-        brush = Brush.linearGradient(
-            colors = listOf(
-                Color(0xFFE11D48).copy(alpha = borderAlpha),
-                Color.White.copy(alpha = 0.06f),
-                Color(0xFFE11D48).copy(alpha = borderAlpha * 0.5f),
+    isDark: Boolean = true,
+): Modifier {
+    val bgEndColor = if (isDark) Color(0xFF09090B).copy(alpha = 0.80f) else Color(0xFFFFFFFF).copy(alpha = 0.88f)
+    return this
+        .border(
+            width = 0.5.dp,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color(0xFFE11D48).copy(alpha = borderAlpha),
+                    if (isDark) Color.White.copy(alpha = 0.06f) else Color.Black.copy(alpha = 0.06f),
+                    Color(0xFFE11D48).copy(alpha = borderAlpha * 0.5f),
+                ),
+                start = Offset.Zero,
+                end = Offset.Infinite,
             ),
-            start = Offset.Zero,
-            end = Offset.Infinite,
-        ),
-        shape = shape,
-    )
-    .background(
-        brush = Brush.linearGradient(
-            colors = listOf(
-                Color(0xFFE11D48).copy(alpha = 0.10f),
-                Color(0xFF09090B).copy(alpha = 0.80f),
+            shape = shape,
+        )
+        .background(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color(0xFFE11D48).copy(alpha = if (isDark) 0.10f else 0.05f),
+                    bgEndColor,
+                ),
+                start = Offset.Zero,
+                end = Offset.Infinite,
             ),
-            start = Offset.Zero,
-            end = Offset.Infinite,
-        ),
-        shape = shape,
-    )
+            shape = shape,
+        )
+}
 
 private val DarkColors = darkColorScheme(
     primary = MusickaCrimson,
