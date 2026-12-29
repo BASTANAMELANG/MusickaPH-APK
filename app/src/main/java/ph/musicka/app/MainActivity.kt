@@ -712,18 +712,20 @@ private fun BitChordApp(
             when (val outcome = ph.musicka.app.auth.GoogleOneTapAuth.authenticateNative(context)) {
                 is ph.musicka.app.auth.AuthOutcome.Success -> {
                     ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "Native Credential Manager authenticated successfully for ${outcome.credential.id}")
+                    // Complete YouTube Music web session cookie capture to populate AuthStore account state for Home and Settings
+                    webSession = WebSessionMode.SIGN_IN
                 }
                 is ph.musicka.app.auth.AuthOutcome.UserCancelled -> {
                     // User cancelled account picker -> return cleanly to login screen without error or automatic web redirect
                     ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "User cancelled native Google account picker.")
                 }
                 is ph.musicka.app.auth.AuthOutcome.ConfigurationMissing -> {
-                    // Missing GOOGLE_WEB_CLIENT_ID -> log diagnostic warning without automatic web redirect
                     ph.musicka.app.data.DebugLog.w("GoogleOneTapAuth", outcome.message)
+                    webSession = WebSessionMode.SIGN_IN
                 }
                 is ph.musicka.app.auth.AuthOutcome.Error -> {
-                    // Unexpected native error -> log diagnostic error without automatic web redirect
                     ph.musicka.app.data.DebugLog.e("GoogleOneTapAuth", outcome.message)
+                    webSession = WebSessionMode.SIGN_IN
                 }
             }
         }

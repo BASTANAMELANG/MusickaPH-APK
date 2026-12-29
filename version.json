@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "1.1.7",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.7/MusickaPH-v1.1.7.apk",
-  "changelog": "v1.1.7: Warm Editorial Light Mode palette (#F7F5F0 / #FFFEFA / #A93443), Trending PH multi-signal sanitization, and Native Google Credential Manager sign-in.",
+  "versionCode": 20,
+  "versionName": "1.1.8",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.8/MusickaPH-v1.1.8.apk",
+  "changelog": "v1.1.8: Verified Innertube.accountMenu() session validation, clean sign-out/401 invalidation with Credential Manager state clearing, and Media3 MediaLibrarySession hardening.",
   "forceUpdate": false
 }
