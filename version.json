@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "1.1.6",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.6/MusickaPH-v1.1.6.apk",
-  "changelog": "v1.1.6: Fixed Mini Player Light Mode contrast and smokedCrimsonGlass tinting, added dynamic bottom scroll clearance, added Trending PH spam-channel filtering, and wired Credential Manager sign-in entrypoint.",
+  "versionCode": 19,
+  "versionName": "1.1.7",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.7/MusickaPH-v1.1.7.apk",
+  "changelog": "v1.1.7: Warm Editorial Light Mode palette (#F7F5F0 / #FFFEFA / #A93443), Trending PH multi-signal sanitization, and Native Google Credential Manager sign-in.",
   "forceUpdate": false
 }

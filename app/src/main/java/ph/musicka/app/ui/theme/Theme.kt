@@ -99,16 +99,35 @@ private val DarkColors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF18181D),
 )
 
+// Centralized Warm Editorial Light Mode palette tokens:
+val WarmLightBackground = Color(0xFFF7F5F0)
+val WarmLightSurface = Color(0xFFFFFEFA)
+val WarmLightSurfaceVariant = Color(0xFFF0EEE8)
+val WarmLightTextPrimary = Color(0xFF242321)
+val WarmLightTextSecondary = Color(0xFF77736D)
+val WarmLightAccent = Color(0xFFA93443)
+val WarmLightAccentTint = Color(0xFFF6E7E9)
+val WarmLightDivider = Color(0xFFE7E3DC)
+
 private val LightColors = lightColorScheme(
-    primary = Color.Black,
+    primary = WarmLightAccent,
     onPrimary = Color.White,
-    background = Color.White,
-    onBackground = Color.Black,
-    surface = Color(0xFFF7F7F9),
-    onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFF6E6E73),
-    outline = Color(0xFFE5E5EA),
+    secondary = WarmLightAccent,
+    onSecondary = Color.White,
+    tertiary = WarmLightAccent,
+    onTertiary = Color.White,
+    background = WarmLightBackground,
+    onBackground = WarmLightTextPrimary,
+    surface = WarmLightSurface,
+    onSurface = WarmLightTextPrimary,
+    surfaceVariant = WarmLightSurfaceVariant,
+    onSurfaceVariant = WarmLightTextSecondary,
+    outline = WarmLightDivider,
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = WarmLightSurface,
+    surfaceContainer = WarmLightSurfaceVariant,
+    surfaceContainerHigh = Color(0xFFEBE8DF),
+    surfaceContainerHighest = WarmLightAccentTint,
 )
 
 /**

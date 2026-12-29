@@ -647,9 +647,11 @@ fun List<HomeShelf>.sanitizeOpmFeed(): List<HomeShelf> {
 
         val cleanTitle = when {
             shelf.title.equals("New albums & singles", ignoreCase = true) ||
-            shelf.title.equals("New releases", ignoreCase = true) -> "Trending Releases"
+            shelf.title.equals("New releases", ignoreCase = true) -> "New OPM Releases"
             shelf.title.equals("Albums & singles", ignoreCase = true) ||
-            shelf.title.equals("Featured albums", ignoreCase = true) -> "Trending in PH"
+            shelf.title.equals("Featured albums", ignoreCase = true) -> "OPM Discoveries"
+            shelf.title.equals("Featured playlists for you", ignoreCase = true) -> "OPM Recommendations"
+            shelf.title.equals("Quick picks", ignoreCase = true) -> "Filipino Artist Picks"
             else -> shelf.title
         }
 
