@@ -2125,7 +2125,7 @@ private fun Modifier.marqueeFade(overflows: Boolean, travelPx: Int, offset: () -
                 LINE_FADE,
                 start = {
                     val moved = -offset()
-                    minOf(moved, travelPx - moved) / fadePx
+                    if (moved <= 0f) 1f else (minOf(moved, travelPx - moved) / fadePx).coerceIn(0f, 1f)
                 },
                 end = { 1f },
             )

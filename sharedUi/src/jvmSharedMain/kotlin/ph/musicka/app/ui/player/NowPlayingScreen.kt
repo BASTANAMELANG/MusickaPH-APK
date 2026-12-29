@@ -3515,20 +3515,15 @@ fun NowPlayingScreen(
                         // entirely once lyrics or the queue owns the player.
                         if (!hideSongStatus) {
                             WhileShown({ !collapseAlmostDone }) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                PlaybackOriginCaption(
+                                    text = playbackOriginText(song, playedBy),
+                                    onClick = openPlaybackOrigin,
+                                    textAlign = TextAlign.Center,
+                                    contentPadding = PaddingValues(start = PLAYER_GUTTER, end = PLAYER_GUTTER, top = 12.dp, bottom = 10.dp),
                                     modifier = Modifier
                                         .align(Alignment.BottomCenter)
                                         .graphicsLayer { alpha = (1f - p()) * spotifyChromeAlpha },
-                                ) {
-                                    PlaybackOriginCaption(
-                                        text = playbackOriginText(song, playedBy),
-                                        onClick = openPlaybackOrigin,
-                                        textAlign = TextAlign.Center,
-                                        contentPadding = PaddingValues(start = PLAYER_GUTTER, end = PLAYER_GUTTER, top = 12.dp, bottom = 4.dp),
-                                    )
-                                    NowPlayingQuickChips(modifier = Modifier.padding(bottom = 6.dp))
-                                }
+                                )
                             }
                         }
                     }
@@ -4568,8 +4563,14 @@ fun NowPlayingScreen(
                                             startDelayMillis = if (titleOverflowing) MARQUEE_ARTIST_STAGGER_MS else 0L,
                                             onOpenArtist = onOpenArtist,
                                         )
-                                        Spacer(Modifier.height(4.dp))
-                                        AudioPill(song = song, stats = nerdStats)
+                                        Spacer(Modifier.height(6.dp))
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            AudioPill(song = song, stats = nerdStats)
+                                            NowPlayingQuickChips()
+                                        }
                                     }
                                 }
                             }
@@ -5180,7 +5181,7 @@ private fun NowPlayingQuickChips(
 
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Byahero Mode Quick Toggle Chip
@@ -5188,17 +5189,23 @@ private fun NowPlayingQuickChips(
             modifier = Modifier
                 .clip(CircleShape)
                 .background(
-                    if (byaheroMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-                    else Color.Black.copy(alpha = 0.45f)
+                    if (byaheroMode) MaterialTheme.colorScheme.primary.copy(alpha = 0.90f)
+                    else Color(0xFF000000).copy(alpha = 0.65f)
                 )
+                .border(0.5.dp, Color.White.copy(alpha = 0.20f), CircleShape)
                 .clickable { PlayerSettings.setByaheroMode(!byaheroMode) }
-                .padding(horizontal = 10.dp, vertical = 4.dp),
+                .padding(horizontal = 10.dp, vertical = 3.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = if (byaheroMode) "Byahero ON" else "Byahero",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
-                color = if (byaheroMode) MaterialTheme.colorScheme.onPrimary else Color.White.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 14.sp,
+                ),
+                color = if (byaheroMode) MaterialTheme.colorScheme.onPrimary else Color.White.copy(alpha = 0.90f),
+                maxLines = 1,
             )
         }
 
@@ -5216,13 +5223,19 @@ private fun NowPlayingQuickChips(
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(Color(0xFFE11D48).copy(alpha = 0.85f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .border(0.5.dp, Color.White.copy(alpha = 0.20f), CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 3.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "Timer: $timerText",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 14.sp,
+                    ),
                     color = Color.White,
+                    maxLines = 1,
                 )
             }
         }

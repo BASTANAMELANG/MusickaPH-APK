@@ -572,11 +572,55 @@ private val REMOVED_SHELF_KEYWORDS = listOf(
     "indian music",
 )
 
+enum class ItemValidationOutcome { ACCEPTED, UNVERIFIED, REJECTED }
+
+data class ItemValidationResult(
+    val outcome: ItemValidationOutcome,
+    val reason: String,
+)
+
+/**
+ * Validates one home shelf item:
+ * - REJECTED: Blank titles, spam compilation keywords, or duplicate keys.
+ * - UNVERIFIED: Missing artwork (still preserved if title/subtitle metadata is valid).
+ * - ACCEPTED: Valid metadata and artwork.
+ */
+fun validateShelfItem(item: ShelfItem, seenItemKeys: MutableSet<String>): ItemValidationResult {
+    val titleClean = item.title.trim()
+    val subtitleClean = item.subtitle.trim()
+    if (titleClean.isEmpty() && subtitleClean.isEmpty()) {
+        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Blank title and subtitle")
+    }
+
+    val titleLower = titleClean.lowercase()
+    val subtitleLower = subtitleClean.lowercase()
+
+    val matchedSpamKw = SPAM_FEED_KEYWORDS.firstOrNull { kw ->
+        titleLower.contains(kw) || subtitleLower.contains(kw)
+    }
+    if (matchedSpamKw != null) {
+        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Spam keyword match: '$matchedSpamKw'")
+    }
+
+    val itemKey = item.videoId ?: item.browseId ?: "$titleLower:$subtitleLower"
+    if (seenItemKeys.contains(itemKey)) {
+        return ItemValidationResult(ItemValidationOutcome.REJECTED, "Duplicate item entry: '$itemKey'")
+    }
+
+    seenItemKeys.add(itemKey)
+
+    if (item.thumbnailUrl.isNullOrBlank()) {
+        return ItemValidationResult(ItemValidationOutcome.UNVERIFIED, "Missing thumbnail artwork (preserved)")
+    }
+
+    return ItemValidationResult(ItemValidationOutcome.ACCEPTED, "Valid release metadata")
+}
+
 /**
  * Sanitizes Home and Explore feed shelves:
  * 1. Completely removes undesirable or spam-heavy shelves ("Popular OPM Hits", "Shorts", "Indian Music").
  * 2. Replaces raw noisy titles ("Albums & singles", "New albums & singles") with clean section titles ("Trending Releases", "Trending in PH").
- * 3. Filters out spammy compilation items containing keywords (non-stop, compilation, slowed, etc.).
+ * 3. Runs structured item-level validation (ACCEPTED/UNVERIFIED/REJECTED) to filter spam while preserving legitimate releases.
  * 4. Deduplicates items across shelves so no track or album appears twice on the screen.
  */
 fun List<HomeShelf>.sanitizeOpmFeed(): List<HomeShelf> {
@@ -602,16 +646,8 @@ fun List<HomeShelf>.sanitizeOpmFeed(): List<HomeShelf> {
         }
 
         val filteredItems = shelf.items.filter { item ->
-            val titleLower = item.title.lowercase()
-            val subtitleLower = item.subtitle.lowercase()
-
-            val isSpam = SPAM_FEED_KEYWORDS.any { kw ->
-                titleLower.contains(kw) || subtitleLower.contains(kw)
-            }
-            if (isSpam) return@filter false
-
-            val itemKey = item.videoId ?: item.browseId ?: (item.title + ":" + item.subtitle)
-            seenItemKeys.add(itemKey)
+            val result = validateShelfItem(item, seenItemKeys)
+            result.outcome != ItemValidationOutcome.REJECTED
         }
 
         if (filteredItems.isEmpty()) null

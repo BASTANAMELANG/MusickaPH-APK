@@ -484,8 +484,13 @@ class MainActivity : AppCompatActivity() {
             LaunchedEffect(highPerformance, performanceRefreshRate, composeView) {
                 applyPerformanceMode(highPerformance, performanceRefreshRate, composeView)
             }
-            // Enforce MusickaPH's deep dark aesthetic across launch and all screens.
-            val darkTheme = true
+            val themeMode by AppSettings.themeMode.collectAsStateWithLifecycle()
+            val systemInDark = isSystemInDarkTheme()
+            val darkTheme = when (themeMode) {
+                ThemeMode.SYSTEM -> systemInDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
             val amoledBlack by ph.musicka.app.ui.player.MusickaPreferences.amoledBlack.collectAsStateWithLifecycle()
             BitChordTheme(darkTheme = darkTheme, font = appFont, amoledBlack = amoledBlack) {
                 // The glass surfaces sample this layer, and a layer records only
