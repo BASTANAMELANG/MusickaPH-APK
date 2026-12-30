@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "1.2.1",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.1/MusickaPH-v1.2.1.apk",
-  "changelog": "v1.2.1: Login WebView UX polish with themed loader and clear sign-in hint/cancel feedback, dismissible signed-out Home notice card, Downloads empty-state loading guard, unclipped Byahero pill beside AudioPill, and offline track duration metadata fallback.",
+  "versionCode": 24,
+  "versionName": "1.2.2",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.2/MusickaPH-v1.2.2.apk",
+  "changelog": "v1.2.2: Direct YouTube Music WebView sign-in (bypassing Credential Manager picker), hardened WebView UA/third-party cookies, Account & Optional integrations UI split, 401/403 session expiry reconnect banner, and WebView escape hatch with paste cookie fallback.",
   "forceUpdate": false
 }

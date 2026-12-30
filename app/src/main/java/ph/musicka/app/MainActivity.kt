@@ -711,31 +711,7 @@ private fun BitChordApp(
     var isSigningIn by remember { mutableStateOf(false) }
     val handleSignIn: () -> Unit = {
         isSigningIn = true
-        playerSheetScope.launch {
-            when (val outcome = ph.musicka.app.auth.GoogleOneTapAuth.authenticateNative(context)) {
-                is ph.musicka.app.auth.AuthOutcome.Success -> {
-                    ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "Native Credential Manager authenticated successfully.")
-                    if (!ph.musicka.app.auth.AuthStore(context).isSignedIn) {
-                        webSession = WebSessionMode.SIGN_IN
-                    } else {
-                        isSigningIn = false
-                    }
-                }
-                is ph.musicka.app.auth.AuthOutcome.UserCancelled -> {
-                    // User cancelled account picker -> return cleanly to login screen without error or automatic web redirect
-                    isSigningIn = false
-                    ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "User cancelled native Google account picker.")
-                }
-                is ph.musicka.app.auth.AuthOutcome.ConfigurationMissing -> {
-                    ph.musicka.app.data.DebugLog.w("GoogleOneTapAuth", outcome.message)
-                    webSession = WebSessionMode.SIGN_IN
-                }
-                is ph.musicka.app.auth.AuthOutcome.Error -> {
-                    ph.musicka.app.data.DebugLog.e("GoogleOneTapAuth", outcome.message)
-                    webSession = WebSessionMode.SIGN_IN
-                }
-            }
-        }
+        webSession = WebSessionMode.SIGN_IN
     }
     // Replay: the page (a route on the back stack — see [AppNavigator]), the
     // stories over it, and the share sheet over those. Closing one has to
@@ -1043,6 +1019,7 @@ private fun BitChordApp(
     val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
     val addonCeiling = collectAddonCeiling()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
+    val sessionExpired by viewModel.sessionExpired.collectAsStateWithLifecycle()
     val incomingJamInvite by JamInviteLink.pending.collectAsStateWithLifecycle()
     var activeJamInviteCode by rememberSaveable { mutableStateOf<String?>(null) }
     var activeJamInviteServer by rememberSaveable { mutableStateOf<String?>(null) }
@@ -3818,6 +3795,11 @@ private fun BitChordApp(
                                     onSignIn = handleSignIn,
                                     signInNoticeDismissed = signInNoticeDismissed,
                                     onDismissSignInNotice = { AppSettings.setSignInNoticeDismissed(true) },
+                                    sessionExpired = sessionExpired && signedIn,
+                                    onReconnect = {
+                                        isSigningIn = true
+                                        webSession = WebSessionMode.SIGN_IN
+                                    },
                                     onItemClick = { item, shelfTitle ->
                                         val song = shelfSong(item)
                                         // Hoisted because ShelfItem lives in :shared, and
@@ -6116,6 +6098,7 @@ private fun BitChordApp(
                             viewModel.onWebSession(session, mode) { accepted ->
                                 confirmingProfile = false
                                 if (accepted) {
+                                    android.webkit.CookieManager.getInstance().flush()
                                     webSession = null
                                     isSigningIn = false
                                     if (mode == WebSessionMode.SIGN_IN) {
@@ -6124,6 +6107,38 @@ private fun BitChordApp(
                                     }
                                 } else {
                                     captureFailed = true
+                                }
+                            }
+                        },
+                        onManualCookie = { rawCookie, onResult ->
+                            if (!ph.musicka.app.auth.AuthStore.hasApiSid(rawCookie)) {
+                                onResult(false, "Missing required cookies (SAPISID or __Secure-3PAPISID).")
+                                return@YtMusicLoginScreen
+                            }
+                            viewModel.onWebSession(
+                                ph.musicka.app.auth.CapturedSession(
+                                    cookie = rawCookie,
+                                    dataSyncId = null,
+                                    pageId = null,
+                                    authUser = null,
+                                    visitorData = null,
+                                    clientVersion = null,
+                                    loggedIn = true,
+                                ),
+                                mode,
+                            ) { accepted ->
+                                if (accepted) {
+                                    ph.musicka.app.auth.BrowserSession.installGoogleCookies(rawCookie)
+                                    android.webkit.CookieManager.getInstance().flush()
+                                    webSession = null
+                                    isSigningIn = false
+                                    if (mode == WebSessionMode.SIGN_IN) {
+                                        navigator.clear()
+                                        selectedTab = TAB_LIBRARY
+                                    }
+                                    onResult(true, null)
+                                } else {
+                                    onResult(false, "Could not verify those YouTube Music cookies. Check that you copied the full Cookie header.")
                                 }
                             }
                         },

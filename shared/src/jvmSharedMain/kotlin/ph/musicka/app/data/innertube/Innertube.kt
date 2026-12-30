@@ -7,6 +7,7 @@ import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
@@ -23,6 +24,9 @@ import ph.musicka.app.data.model.LikeStatus
 import ph.musicka.app.data.model.PlaylistMove
 import ph.musicka.app.data.model.PlaylistPrivacy
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -135,6 +139,15 @@ object Innertube {
 
     private const val TAG = "BitChord"
 
+    private val _sessionExpired = MutableStateFlow(false)
+
+    /** True once an authenticated request returned HTTP 401 or 403. Cleared on new session or sign-out. */
+    val sessionExpired: StateFlow<Boolean> = _sessionExpired.asStateFlow()
+
+    fun clearSessionExpired() {
+        _sessionExpired.value = false
+    }
+
     /** Session cookie captured by the login WebView; null = browse as guest. */
     var cookie: String? = null
         set(value) {
@@ -150,6 +163,7 @@ object Innertube {
                 // A `dataSyncId` from one login sent under another's cookie is
                 // answered with 401 on every request, so it goes with it.
                 channelOverride = null
+                if (value == null) _sessionExpired.value = false
             }
             field = value
         }
@@ -1246,56 +1260,65 @@ object Innertube {
         if (cookie != null) ensureSessionScope()
         val session = scope
         val clientVersion = webRemixVersion
-        val response = withRetry {
-            client.post("$MUSIC_BASE/$endpoint") {
-                contentType(ContentType.Application.Json)
-                parameter("prettyPrint", "false")
-                parameter("hl", hl)
-                header("Accept-Language", language ?: acceptLanguageHeader)
-                query.forEach { (key, value) -> parameter(key, value) }
-                header("X-Origin", MUSIC_ORIGIN)
-                header("Origin", MUSIC_ORIGIN)
-                header("Referer", "$MUSIC_ORIGIN/")
-                // Stats pings are only honoured for a session Google recognises
-                // as a real client, so identify as one here too — the visitor
-                // id is minted on the first call and reused for the session.
-                header("X-YouTube-Client-Name", WEB_REMIX_CLIENT_ID)
-                header("X-YouTube-Client-Version", clientVersion)
-                visitorData?.let { header("X-Goog-Visitor-Id", it) }
-                cookie?.let { c ->
-                    header("Cookie", c)
-                    // Which account in the jar, and which brand channel of it.
-                    // Both were fixed at "the first one" before — see
-                    // [SessionScope].
-                    header("X-Goog-AuthUser", authUserFor(session))
-                    pageIdFor(session)?.let { header("X-Goog-PageId", it) }
-                    sapisidFrom(c)?.let { header("Authorization", sapisidHash(it)) }
-                }
-                setBody(
-                    buildJsonObject {
-                        putJsonObject("context") {
-                            putJsonObject("client") {
-                                put("clientName", "WEB_REMIX")
-                                put("clientVersion", clientVersion)
-                                put("hl", hl)
-                                region?.let { put("gl", it) }
-                                visitorData?.let { put("visitorData", it) }
+        val response = try {
+            withRetry {
+                client.post("$MUSIC_BASE/$endpoint") {
+                    contentType(ContentType.Application.Json)
+                    parameter("prettyPrint", "false")
+                    parameter("hl", hl)
+                    header("Accept-Language", language ?: acceptLanguageHeader)
+                    query.forEach { (key, value) -> parameter(key, value) }
+                    header("X-Origin", MUSIC_ORIGIN)
+                    header("Origin", MUSIC_ORIGIN)
+                    header("Referer", "$MUSIC_ORIGIN/")
+                    // Stats pings are only honoured for a session Google recognises
+                    // as a real client, so identify as one here too — the visitor
+                    // id is minted on the first call and reused for the session.
+                    header("X-YouTube-Client-Name", WEB_REMIX_CLIENT_ID)
+                    header("X-YouTube-Client-Version", clientVersion)
+                    visitorData?.let { header("X-Goog-Visitor-Id", it) }
+                    cookie?.let { c ->
+                        header("Cookie", c)
+                        // Which account in the jar, and which brand channel of it.
+                        // Both were fixed at "the first one" before — see
+                        // [SessionScope].
+                        header("X-Goog-AuthUser", authUserFor(session))
+                        pageIdFor(session)?.let { header("X-Goog-PageId", it) }
+                        sapisidFrom(c)?.let { header("Authorization", sapisidHash(it)) }
+                    }
+                    setBody(
+                        buildJsonObject {
+                            putJsonObject("context") {
+                                putJsonObject("client") {
+                                    put("clientName", "WEB_REMIX")
+                                    put("clientVersion", clientVersion)
+                                    put("hl", hl)
+                                    region?.let { put("gl", it) }
+                                    visitorData?.let { put("visitorData", it) }
+                                }
+                                putJsonObject("user") {
+                                    put("lockedSafetyMode", false)
+                                    // Only ever a value read back from a shell that
+                                    // said it was signed in: Google answers an
+                                    // `onBehalfOfUser` it cannot tie to the cookie
+                                    // with 401, so a guess here would take the
+                                    // whole app down rather than just history.
+                                    dataSyncIdFor(session)?.let { put("onBehalfOfUser", it) }
+                                }
+                                putJsonObject("request") { put("useSsl", true) }
                             }
-                            putJsonObject("user") {
-                                put("lockedSafetyMode", false)
-                                // Only ever a value read back from a shell that
-                                // said it was signed in: Google answers an
-                                // `onBehalfOfUser` it cannot tie to the cookie
-                                // with 401, so a guess here would take the
-                                // whole app down rather than just history.
-                                dataSyncIdFor(session)?.let { put("onBehalfOfUser", it) }
-                            }
-                            putJsonObject("request") { put("useSsl", true) }
-                        }
-                        bodyExtras()
-                    },
-                )
-            }.body<JsonObject>()
+                            bodyExtras()
+                        },
+                    )
+                }.body<JsonObject>()
+            }
+        } catch (e: ResponseException) {
+            val status = e.response.status.value
+            if (cookie != null && (status == 401 || status == 403)) {
+                _sessionExpired.value = true
+                Log.w(TAG, "authenticated request returned HTTP $status; marking sessionExpired")
+            }
+            throw e
         }
 
         if (visitorData == null) {

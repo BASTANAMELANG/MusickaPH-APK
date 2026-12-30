@@ -943,6 +943,37 @@ fun SignInBanner(
 }
 
 @Composable
+fun SessionExpiredBanner(
+    onReconnect: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .clickable(onClick = onReconnect)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = "Session expired — Reconnect",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.W700,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.weight(1f),
+        )
+        Button(
+            onClick = onReconnect,
+        ) {
+            Text(text = "Reconnect")
+        }
+    }
+}
+
+@Composable
 fun MessageState(
     message: String,
     modifier: Modifier = Modifier,

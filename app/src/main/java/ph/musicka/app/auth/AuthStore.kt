@@ -3,7 +3,9 @@ package ph.musicka.app.auth
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import ph.musicka.app.data.innertube.Innertube
 
 /**
  * Encrypted-at-rest storage for credentials.
@@ -113,6 +115,14 @@ class AuthStore(context: Context) {
 
     val isSignedIn: Boolean
         get() = activeSession?.cookie?.let { hasApiSid(it) } == true
+
+    /** True once an authenticated Innertube call returned HTTP 401 or 403. */
+    val sessionExpired: StateFlow<Boolean>
+        get() = Innertube.sessionExpired
+
+    fun clearSessionExpired() {
+        Innertube.clearSessionExpired()
+    }
 
     /** The Discord account's bearer token. See DiscordRPC for why a user token. */
     var discordToken: String?
@@ -256,6 +266,7 @@ class AuthStore(context: Context) {
             .remove(KEY_ACTIVE_ACCOUNT).remove(KEY_ACTIVE_PROFILE).apply()
         clearChannel()
         clearTransition()
+        clearSessionExpired()
         // The in-app browser keeps its own copy of the Google login, and a
         // sign-out that leaves it in place is not one: the next sign-in is
         // waved straight through as the account just signed out of, with no

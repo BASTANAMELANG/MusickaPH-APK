@@ -101,6 +101,7 @@ import ph.musicka.app.ui.components.PullToRefresh
 import ph.musicka.app.ui.components.SHELF_CARD_WIDTH
 import ph.musicka.app.ui.components.VideoThumbnails
 import ph.musicka.app.ui.components.SearchPlayingBars
+import ph.musicka.app.ui.components.SessionExpiredBanner
 import ph.musicka.app.ui.components.SignInBanner
 import ph.musicka.app.ui.components.feedMoreSkeleton
 import ph.musicka.app.ui.components.feedSkeleton
@@ -160,6 +161,8 @@ fun HomeScreen(
     onSignIn: (() -> Unit)? = null,
     signInNoticeDismissed: Boolean = false,
     onDismissSignInNotice: (() -> Unit)? = null,
+    sessionExpired: Boolean = false,
+    onReconnect: (() -> Unit)? = null,
     /**
      * Holding a card rather than tapping it. Every card on the feed answers,
      * whichever kind it is: the caller reads the item the same way it does for
@@ -260,7 +263,14 @@ fun HomeScreen(
             if (title != null) {
                 item { HomeTitle(title, replayYear, onSantaCapTap = capTap) }
             }
-            if (!signedIn && onSignIn != null && !signInNoticeDismissed) {
+            if (sessionExpired && onReconnect != null) {
+                item(key = "session-expired-banner") {
+                    SessionExpiredBanner(
+                        onReconnect = onReconnect,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
+            } else if (!signedIn && onSignIn != null && !signInNoticeDismissed) {
                 item(key = "sign-in-notice-card") {
                     // Read in this item, so a scroll starting or ending
                     // recomposes the banner alone.

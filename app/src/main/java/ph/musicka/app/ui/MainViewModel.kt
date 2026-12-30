@@ -130,6 +130,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _signedIn = SignedIn.state(app)
     val signedIn: StateFlow<Boolean> = _signedIn.asStateFlow()
 
+    val sessionExpired: StateFlow<Boolean> = authStore.sessionExpired
+
     private val _home = MutableStateFlow<UiState<List<HomeShelf>>>(UiState.Loading)
     val home: StateFlow<UiState<List<HomeShelf>>> = _home.asStateFlow()
 
@@ -3904,6 +3906,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _account.value = account
             _channels.value = emptyList()
             _signedIn.value = true
+            authStore.clearSessionExpired()
 
             // Every resolver verdict and personalised page belongs to the
             // identity that was active before validation succeeded.
@@ -4023,6 +4026,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 _selectedChannelKey.value = profile.profileId
                 _selectedChannelName.value = profile.name
                 _signedIn.value = AuthStore.hasApiSid(session.cookie)
+                authStore.clearSessionExpired()
                 StreamResolver.onSessionChanged()
                 clearListenerState(restoreCached = true)
                 reloadForAccount()
@@ -4175,6 +4179,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch { runCatching { ph.musicka.app.data.listentogether.ListenTogether.leaveParty() } }
         authStore.signOut()
+        authStore.clearSessionExpired()
         listenerCache.clear()
         Innertube.cookie = null
         // The mirror image: verdicts reached with a session in hand say nothing
