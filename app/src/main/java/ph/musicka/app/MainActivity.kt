@@ -711,9 +711,10 @@ private fun BitChordApp(
         playerSheetScope.launch {
             when (val outcome = ph.musicka.app.auth.GoogleOneTapAuth.authenticateNative(context)) {
                 is ph.musicka.app.auth.AuthOutcome.Success -> {
-                    ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "Native Credential Manager authenticated successfully for ${outcome.credential.id}")
-                    // Complete YouTube Music web session cookie capture to populate AuthStore account state for Home and Settings
-                    webSession = WebSessionMode.SIGN_IN
+                    ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "Native Credential Manager authenticated successfully.")
+                    if (!ph.musicka.app.auth.AuthStore(context).isSignedIn) {
+                        webSession = WebSessionMode.SIGN_IN
+                    }
                 }
                 is ph.musicka.app.auth.AuthOutcome.UserCancelled -> {
                     // User cancelled account picker -> return cleanly to login screen without error or automatic web redirect
