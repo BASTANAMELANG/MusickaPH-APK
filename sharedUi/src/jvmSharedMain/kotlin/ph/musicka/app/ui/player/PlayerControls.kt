@@ -281,16 +281,18 @@ internal fun PlayerScrubber(
                     .then(if (dodged) Modifier.brightRowChrome(true) else Modifier.additiveChrome(chrome)),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
+                val effectiveFraction = if (totalDuration != null) shown.coerceIn(0f, 1f) else 0f
+                val elapsedMs = if (totalDuration != null) (effectiveFraction * totalDuration).toLong() else 0L
                 Text(
-                    text = formatTime((shown * durationMs).toLong()),
+                    text = formatTime(elapsedMs),
                     style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = timeColor,
                 )
                 Text(
-                    text = if (showTotalDuration && totalDuration != null) {
-                        formatTime(totalDuration)
-                    } else {
-                        "-" + formatTime(durationMs - (shown * durationMs).toLong())
+                    text = when {
+                        totalDuration == null -> "--:--"
+                        showTotalDuration -> formatTime(totalDuration)
+                        else -> "-" + formatTime((totalDuration - elapsedMs).coerceAtLeast(0L))
                     },
                     style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = timeColor,

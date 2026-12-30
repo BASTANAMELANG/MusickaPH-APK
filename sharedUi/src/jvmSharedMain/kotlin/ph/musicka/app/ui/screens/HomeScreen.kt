@@ -158,6 +158,8 @@ fun HomeScreen(
     title: String?,
     signedIn: Boolean = true,
     onSignIn: (() -> Unit)? = null,
+    signInNoticeDismissed: Boolean = false,
+    onDismissSignInNotice: (() -> Unit)? = null,
     /**
      * Holding a card rather than tapping it. Every card on the feed answers,
      * whichever kind it is: the caller reads the item the same way it does for
@@ -258,14 +260,15 @@ fun HomeScreen(
             if (title != null) {
                 item { HomeTitle(title, replayYear, onSantaCapTap = capTap) }
             }
-            if (!signedIn && onSignIn != null) {
-                item {
+            if (!signedIn && onSignIn != null && !signInNoticeDismissed) {
+                item(key = "sign-in-notice-card") {
                     // Read in this item, so a scroll starting or ending
                     // recomposes the banner alone.
                     SignInBanner(
                         onSignIn = onSignIn,
                         modifier = Modifier.padding(bottom = 8.dp),
                         motion = LocalArtworkMotion.current && !listState.isScrollInProgress,
+                        onDismiss = onDismissSignInNotice,
                     )
                 }
             }

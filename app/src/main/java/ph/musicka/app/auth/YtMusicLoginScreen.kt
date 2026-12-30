@@ -1,10 +1,15 @@
 package ph.musicka.app.auth
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,7 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.viewinterop.AndroidView
 import ph.musicka.app.data.DebugLog as Log
 import kotlinx.serialization.json.Json
@@ -75,6 +82,9 @@ fun YtMusicLoginScreen(
     configureWebView: (WebView) -> Unit = {},
 ) {
     var webView by remember { mutableStateOf<WebView?>(null) }
+    var firstRenderDone by remember(mode) { mutableStateOf(false) }
+    val surfaceBackground = MaterialTheme.colorScheme.background
+    val surfaceBackgroundArgb = surfaceBackground.toArgb()
     val currentOnCaptured by rememberUpdatedState(onCaptured)
     val currentOnUnavailable by rememberUpdatedState(onCaptureUnavailable)
     val currentOnPageReady by rememberUpdatedState(onPageReady)
@@ -86,39 +96,64 @@ fun YtMusicLoginScreen(
         else captureFrom(view, currentOnCaptured, currentOnUnavailable)
     }
 
-    AndroidView(
-        modifier = modifier.fillMaxSize(),
-        factory = { context ->
-            if (mode == WebSessionMode.SIGN_IN) {
-                BrowserSession.clearGoogleCookies()
-            } else initialCookie?.let(BrowserSession::installGoogleCookies)
-            WebView(context).apply {
+    Box(modifier = modifier.fillMaxSize().background(surfaceBackground)) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { context ->
                 if (mode == WebSessionMode.SIGN_IN) {
-                    clearCache(true)
-                    clearHistory()
-                    clearFormData()
-                }
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                webChromeClient = QuietWebChromeClient()
-                configureWebView(this)
-
-                webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        // Reaching the Music origin only enables confirmation.
-                        // A multi-channel login can still be waiting for the
-                        // listener to choose an identity on this very page.
-                        // Capturing automatically here is the race that used to
-                        // create a fake "Personal" profile and close too soon.
-                        currentOnPageReady(url?.startsWith(MUSIC_ORIGIN) == true)
+                    BrowserSession.clearGoogleCookies()
+                } else initialCookie?.let(BrowserSession::installGoogleCookies)
+                WebView(context).apply {
+                    setBackgroundColor(surfaceBackgroundArgb)
+                    if (mode == WebSessionMode.SIGN_IN) {
+                        clearCache(true)
+                        clearHistory()
+                        clearFormData()
                     }
-                }
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    webChromeClient = QuietWebChromeClient()
+                    configureWebView(this)
 
-                webView = this
-                loadUrl(if (mode == WebSessionMode.SIGN_IN) LOGIN_URL else "$MUSIC_ORIGIN/")
+                    webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                            if (url?.startsWith(MUSIC_ORIGIN) == false) {
+                                currentOnPageReady(false)
+                            }
+                        }
+
+                        override fun onPageCommitVisible(view: WebView?, url: String?) {
+                            firstRenderDone = true
+                        }
+
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            firstRenderDone = true
+                            // Reaching the Music origin only enables confirmation.
+                            // A multi-channel login can still be waiting for the
+                            // listener to choose an identity on this very page.
+                            // Capturing automatically here is the race that used to
+                            // create a fake "Personal" profile and close too soon.
+                            currentOnPageReady(url?.startsWith(MUSIC_ORIGIN) == true)
+                        }
+                    }
+
+                    webView = this
+                    loadUrl(if (mode == WebSessionMode.SIGN_IN) LOGIN_URL else "$MUSIC_ORIGIN/")
+                }
+            },
+            update = { view ->
+                view.setBackgroundColor(surfaceBackgroundArgb)
+            },
+        )
+        if (!firstRenderDone) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(surfaceBackground),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
             }
-        },
-    )
+        }
+    }
 }
 
 /**

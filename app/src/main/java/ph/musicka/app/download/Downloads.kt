@@ -132,6 +132,11 @@ object Downloads {
     /** videoId to the uri of the file saved for it. */
     val saved: StateFlow<Map<String, String>> = _saved.asStateFlow()
 
+    private val _initialized = MutableStateFlow(false)
+
+    /** True once [init] has decoded the persisted local download snapshot. */
+    val initialized: StateFlow<Boolean> = _initialized.asStateFlow()
+
     private val _savedMetadata = MutableStateFlow<Map<String, SavedSongMetadata>>(emptyMap())
 
     private val _collections = MutableStateFlow<Map<String, SavedCollection>>(emptyMap())
@@ -193,6 +198,7 @@ object Downloads {
         _collections.value = runCatching {
             json.decodeFromString(collectionSerializer, prefs.getString(KEY_SAVED_COLLECTIONS, null) ?: "{}")
         }.getOrDefault(emptyMap())
+        _initialized.value = true
 
         val restored = DownloadJobCodec.decode(prefs.getString(KEY_PENDING_JOBS, null))
         if (restored.isNotEmpty()) {

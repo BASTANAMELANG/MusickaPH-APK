@@ -103,6 +103,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
@@ -707,17 +708,22 @@ private fun BitChordApp(
      * signing in, or picking a channel in YouTube Music's own Accounts list.
      */
     var webSession by remember { mutableStateOf<WebSessionMode?>(null) }
+    var isSigningIn by remember { mutableStateOf(false) }
     val handleSignIn: () -> Unit = {
+        isSigningIn = true
         playerSheetScope.launch {
             when (val outcome = ph.musicka.app.auth.GoogleOneTapAuth.authenticateNative(context)) {
                 is ph.musicka.app.auth.AuthOutcome.Success -> {
                     ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "Native Credential Manager authenticated successfully.")
                     if (!ph.musicka.app.auth.AuthStore(context).isSignedIn) {
                         webSession = WebSessionMode.SIGN_IN
+                    } else {
+                        isSigningIn = false
                     }
                 }
                 is ph.musicka.app.auth.AuthOutcome.UserCancelled -> {
                     // User cancelled account picker -> return cleanly to login screen without error or automatic web redirect
+                    isSigningIn = false
                     ph.musicka.app.data.DebugLog.d("GoogleOneTapAuth", "User cancelled native Google account picker.")
                 }
                 is ph.musicka.app.auth.AuthOutcome.ConfigurationMissing -> {
@@ -1147,6 +1153,8 @@ private fun BitChordApp(
     // stale counts and a missing row in three places rather than one. So it is
     // taken again whenever the record of what's on disk changes.
     val savedDownloads by Downloads.saved.collectAsStateWithLifecycle()
+    val downloadsInitialized by Downloads.initialized.collectAsStateWithLifecycle()
+    val signInNoticeDismissed by AppSettings.signInNoticeDismissed.collectAsStateWithLifecycle()
     val localMusicFolderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
     val filterNonMusicAudio by AppSettings.filterNonMusicAudio.collectAsStateWithLifecycle()
     val webdavUrl by AppSettings.webdavUrl.collectAsStateWithLifecycle()
@@ -1183,7 +1191,7 @@ private fun BitChordApp(
     val downloadIdFor: (String?) -> String? = { id ->
         id?.let { Downloads.recordIdOf(it) ?: it }?.takeIf { it in savedCollections }
     }
-    LaunchedEffect(savedDownloads, savedCollections, topDetail?.browseId) {
+    LaunchedEffect(savedDownloads, savedCollections, downloadsInitialized, topDetail?.browseId) {
         val openPage = topDetail ?: return@LaunchedEffect
         val open = openPage.browseId
         // A downloaded playlist's page is a snapshot of the same folder and goes
@@ -1192,9 +1200,10 @@ private fun BitChordApp(
         // that play nothing.
         // An album or artist out of one of those folders goes stale with it.
         val folder = LocalGroups.folderOf(open) ?: open
-        if (openPage.songs !is UiState.Loading &&
+        if ((folder == "local:downloads" && downloadsInitialized && openPage.songs is UiState.Loading) ||
+            (openPage.songs !is UiState.Loading &&
             (folder == "local:downloads" || folder == CACHE_FOLDER_BROWSE_ID || Downloads.recordIdOf(open) != null ||
-                ph.musicka.app.data.spotify.LocalPlaylistStore.getPlaylist(open) != null)
+                ph.musicka.app.data.spotify.LocalPlaylistStore.getPlaylist(open) != null))
         ) {
             viewModel.reloadLocalDetail(open)
         }
@@ -2809,6 +2818,47 @@ private fun BitChordApp(
                         it.memberId == playback.startedBy
                     }?.displayName?.takeIf(String::isNotBlank)
             }
+        val storedDurationMs = remember(displayedSong.videoId, displayedSong.durationText) {
+            displayedSong.durationMillis().takeIf { it > 0L } ?: 0L
+        }
+        val exoDurationMs = player.durationMs.takeIf { it > 0L } ?: 0L
+        val extractedDurationCache = remember { mutableMapOf<String, Long>() }
+        var extractedDurationMs by remember(displayedSong.videoId) { mutableLongStateOf(0L) }
+        LaunchedEffect(displayedSong.videoId, displayedSong.localUri, displayedSong.localPath, storedDurationMs, exoDurationMs) {
+            if (storedDurationMs > 0L || exoDurationMs > 0L) {
+                extractedDurationMs = 0L
+                return@LaunchedEffect
+            }
+            val cached = extractedDurationCache[displayedSong.videoId]
+            if (cached != null) {
+                extractedDurationMs = cached
+                return@LaunchedEffect
+            }
+            val localUriStr = displayedSong.localUri
+                ?: displayedSong.localPath?.let { android.net.Uri.fromFile(java.io.File(it)).toString() }
+                ?: return@LaunchedEffect
+            val parsedMs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val retriever = android.media.MediaMetadataRetriever()
+                    try {
+                        retriever.setDataSource(context, android.net.Uri.parse(localUriStr))
+                        retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                            ?.toLongOrNull()
+                            ?.takeIf { it > 0L } ?: 0L
+                    } finally {
+                        retriever.release()
+                    }
+                }.getOrDefault(0L)
+            }
+            extractedDurationCache[displayedSong.videoId] = parsedMs
+            extractedDurationMs = parsedMs
+        }
+        val effectiveDurationMs = when {
+            storedDurationMs > 0L -> storedDurationMs
+            exoDurationMs > 0L -> exoDurationMs
+            extractedDurationMs > 0L -> extractedDurationMs
+            else -> 0L
+        }
         NowPlayingScreen(
             song = displayedSong,
             playedBy = playedBy,
@@ -2822,7 +2872,7 @@ private fun BitChordApp(
             isPlaying = player.isPlaying,
             isLoading = playPauseBusy,
             position = player.position,
-            durationMs = player.durationMs,
+            durationMs = effectiveDurationMs,
             audioVersionSwitching = switchingAudioVersion,
             qualityUpgraded = player.isQualityUpgraded,
             onPlayPause = {
@@ -3766,6 +3816,8 @@ private fun BitChordApp(
                                     title = stringResource(R.string.listen_now),
                                     signedIn = signedIn,
                                     onSignIn = handleSignIn,
+                                    signInNoticeDismissed = signInNoticeDismissed,
+                                    onDismissSignInNotice = { AppSettings.setSignInNoticeDismissed(true) },
                                     onItemClick = { item, shelfTitle ->
                                         val song = shelfSong(item)
                                         // Hoisted because ShelfItem lives in :shared, and
@@ -5971,7 +6023,16 @@ private fun BitChordApp(
 
         // ---- Google sign-in (full screen WebView) ----
         webSession?.let { mode ->
-            BackHandler { webSession = null }
+            val cancelWebSession: () -> Unit = {
+                webSession = null
+                isSigningIn = false
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.sign_in_cancelled),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+            BackHandler(onBack = cancelWebSession)
             // Raised by "Use this channel", read by the browser as "take the
             // session from the page as it now stands". A counter rather than a
             // flag so a second tap, after a failed first one, is still a new
@@ -5989,7 +6050,7 @@ private fun BitChordApp(
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = { webSession = null }) {
+                        IconButton(onClick = cancelWebSession) {
                             Icon(
                                 Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.close),
@@ -6005,30 +6066,39 @@ private fun BitChordApp(
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
-                            if (pageReady) {
-                                Text(
-                                    text = if (captureFailed) {
-                                         stringResource(R.string.profile_unavailable)
-                                     } else {
-                                         stringResource(R.string.switch_profile_hint)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                )
-                            }
+                            Text(
+                                text = when {
+                                    captureFailed -> stringResource(R.string.profile_unavailable)
+                                    pageReady -> stringResource(R.string.switch_profile_hint)
+                                    mode == WebSessionMode.SIGN_IN -> stringResource(R.string.sign_in_webview_hint)
+                                    else -> stringResource(R.string.switch_profile_hint)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                            )
                         }
-                        if (pageReady) {
-                            TextButton(onClick = {
+                        TextButton(
+                            onClick = {
                                 captureFailed = false
                                 confirmingProfile = true
                                 captureRequest++
-                            }, enabled = !confirmingProfile) {
-                                Text(
-                                    if (confirmingProfile) stringResource(R.string.checking)
-                                    else stringResource(R.string.use_this_profile),
+                            },
+                            enabled = pageReady && !confirmingProfile,
+                        ) {
+                            if (!pageReady || confirmingProfile) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
                                 )
+                                Spacer(Modifier.width(6.dp))
                             }
+                            Text(
+                                when {
+                                    confirmingProfile -> stringResource(R.string.checking)
+                                    else -> stringResource(R.string.use_this_profile)
+                                },
+                            )
                         }
                     }
                     YtMusicLoginScreen(
@@ -6047,6 +6117,7 @@ private fun BitChordApp(
                                 confirmingProfile = false
                                 if (accepted) {
                                     webSession = null
+                                    isSigningIn = false
                                     if (mode == WebSessionMode.SIGN_IN) {
                                         navigator.clear()
                                         selectedTab = TAB_LIBRARY

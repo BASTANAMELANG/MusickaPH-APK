@@ -99,6 +99,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clipToBounds
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.stringArrayResource
@@ -4565,10 +4566,15 @@ fun NowPlayingScreen(
                                         )
                                         Spacer(Modifier.height(6.dp))
                                         Row(
+                                            modifier = Modifier.fillMaxWidth(),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         ) {
-                                            AudioPill(song = song, stats = nerdStats)
+                                            AudioPill(
+                                                song = song,
+                                                stats = nerdStats,
+                                                modifier = Modifier.weight(1f, fill = false),
+                                            )
                                             NowPlayingQuickChips()
                                         }
                                     }
@@ -5155,6 +5161,8 @@ fun AudioPill(
                 ),
                 color = Color.White.copy(alpha = 0.90f),
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

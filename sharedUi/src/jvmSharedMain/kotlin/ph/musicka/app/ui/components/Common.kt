@@ -857,6 +857,7 @@ fun SignInBanner(
      * under a scroll, or under the player where nobody sees it.
      */
     motion: Boolean = true,
+    onDismiss: (() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -885,32 +886,57 @@ fun SignInBanner(
         )
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {
             Text(
-                text = stringResource(Res.string.sign_in_youtube_music),
-                style = MaterialTheme.typography.headlineMedium,
+                text = "Sync your YouTube Music",
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.W800,
                 color = Color.White,
             )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Sign in to import your library, playlists, and personalized feed. Without signing in, your Home feed will show general and random tracks.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.90f),
+            )
             Spacer(Modifier.height(16.dp))
             Row(
-                Modifier
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .padding(start = 16.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.ic_google_g),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(Res.string.sign_in_with_google),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.W700,
-                    color = Color.Black,
-                )
+                Row(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .clickable(onClick = onSignIn)
+                        .padding(start = 16.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(
+                        painter = painterResource(Res.drawable.ic_google_g),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(Res.string.sign_in),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.W700,
+                        color = Color.Black,
+                    )
+                }
+                if (onDismiss != null) {
+                    Text(
+                        text = "Not now",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.W600,
+                        color = Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(onClick = onDismiss)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
             }
         }
     }

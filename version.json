@@ -1,7 +1,7 @@
 {
-  "versionCode": 22,
-  "versionName": "1.2.0",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.0/MusickaPH-v1.2.0.apk",
-  "changelog": "v1.2.0: Warm Editorial Light Mode, Native Google Credential Manager auth guard, multi-signal OPM feed sanitization, and Share Lyrics card style contrast.",
+  "versionCode": 23,
+  "versionName": "1.2.1",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.1/MusickaPH-v1.2.1.apk",
+  "changelog": "v1.2.1: Login WebView UX polish with themed loader and clear sign-in hint/cancel feedback, dismissible signed-out Home notice card, Downloads empty-state loading guard, unclipped Byahero pill beside AudioPill, and offline track duration metadata fallback.",
   "forceUpdate": false
 }

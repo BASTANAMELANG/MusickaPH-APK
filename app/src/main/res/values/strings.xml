@@ -1056,6 +1056,8 @@
     <string name="choose_profile">Choose a profile</string>
     <string name="use_this_profile">Use this profile</string>
     <string name="switch_profile_hint">Switch using the avatar, then use this profile.</string>
+    <string name="sign_in_webview_hint">Sign in once to sync your YouTube Music profile and playlists.</string>
+    <string name="sign_in_cancelled">YouTube Music sign-in cancelled.</string>
     <string name="profile_unavailable">No signed-in profile is available on this page yet.</string>
 
     <!-- Listen together -->
