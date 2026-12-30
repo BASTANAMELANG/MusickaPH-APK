@@ -866,19 +866,19 @@ private fun drawPlayerBackdrop(
         shader = when (cardStyle) {
             ShareBackground.APPLE -> LinearGradient(
                 0f, 0f, CARD_W.toFloat(), height,
-                intArrayOf(0xFF2C2C2E.toInt(), 0xFF1C1C1E.toInt(), 0xFF0A0A0C.toInt()),
+                intArrayOf(0xFF2C2C2E.toInt(), 0xFF1C1C1E.toInt(), 0xFF0E0E10.toInt()),
                 floatArrayOf(0f, 0.5f, 1f),
                 Shader.TileMode.CLAMP,
             )
             ShareBackground.SPOTIFY -> LinearGradient(
                 0f, 0f, CARD_W.toFloat(), height,
-                intArrayOf(0xFF1DB954.toInt().let { Color.argb(0x33, Color.red(it), Color.green(it), Color.blue(it)) }, 0xFF121212.toInt(), 0xFF050505.toInt()),
-                floatArrayOf(0f, 0.4f, 1f),
+                intArrayOf(0x601DB954.toInt(), 0xFF121212.toInt(), 0xFF060606.toInt()),
+                floatArrayOf(0f, 0.45f, 1f),
                 Shader.TileMode.CLAMP,
             )
             else -> LinearGradient(
                 0f, 0f, CARD_W.toFloat(), height,
-                intArrayOf(0xFF3B0B12.toInt(), 0xFF1C0508.toInt(), 0xFF0D0204.toInt()),
+                intArrayOf(0xFF4A0E17.toInt(), 0xFF1E0509.toInt(), 0xFF0D0204.toInt()),
                 floatArrayOf(0f, 0.5f, 1f),
                 Shader.TileMode.CLAMP,
             )
@@ -899,16 +899,29 @@ private fun drawPlayerBackdrop(
             val h = image.height * scale
             val dst = RectF((CARD_W - w) / 2f, (height - h) / 2f, (CARD_W + w) / 2f, (height + h) / 2f)
             val backdropPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
-                alpha = 180
+                alpha = if (cardStyle == ShareBackground.APPLE || cardStyle == ShareBackground.SPOTIFY) 140 else 180
             }
             canvas.drawBitmap(image, null, dst, backdropPaint)
         }
     }
 
     val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xAA2A040A.toInt()
+        color = when (cardStyle) {
+            ShareBackground.APPLE -> 0x661C1C1E.toInt()
+            ShareBackground.SPOTIFY -> 0x66121212.toInt()
+            else -> 0xAA2A040A.toInt()
+        }
     }
     canvas.drawRect(0f, 0f, CARD_W.toFloat(), height, tintPaint)
+
+    if (cardStyle == ShareBackground.APPLE) {
+        val appleRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 3f
+            color = 0x33FFFFFF.toInt()
+        }
+        canvas.drawRect(1.5f, 1.5f, CARD_W - 1.5f, height - 1.5f, appleRim)
+    }
 }
 
 // ── Fitting ────────────────────────────────────────────────────────────────
