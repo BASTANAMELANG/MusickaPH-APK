@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "1.1.9",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.1.9/MusickaPH-v1.1.9.apk",
-  "changelog": "v1.1.9: Fixed Google Sign-In stuck loading spinner and WebView fallback state, and fixed Light Mode mood chip contrast on Home.",
+  "versionCode": 22,
+  "versionName": "1.2.0",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.0/MusickaPH-v1.2.0.apk",
+  "changelog": "v1.2.0: Warm Editorial Light Mode, Native Google Credential Manager auth guard, multi-signal OPM feed sanitization, and Share Lyrics card style contrast.",
   "forceUpdate": false
 }
