@@ -3211,7 +3211,7 @@ class PlaybackService : MediaLibraryService() {
                         standbyPlayer.stop()
                         standbyPlayer.clearMediaItems()
                         standbyPlayer.volume = 1f
-                        activePlayer.volume = 1f
+                        activePlayer.volume = sleepFadeMultiplier
                         swappingMediaId = null
                         return@launch
                     }
@@ -3222,8 +3222,9 @@ class PlaybackService : MediaLibraryService() {
 
                     val inGain = sin(progress * (PI / 2.0)).toFloat()
                     val outGain = cos(progress * (PI / 2.0)).toFloat()
-                    standbyPlayer.volume = inGain
-                    activePlayer.volume = outGain
+                    val fade = sleepFadeMultiplier
+                    standbyPlayer.volume = inGain * fade
+                    activePlayer.volume = outGain * fade
                     // The same headroom a crossfade takes, and for the same
                     // reason — see [LoudnessProcessor]. More so here: two
                     // versions of one song line up peak for peak.
@@ -3422,7 +3423,7 @@ class PlaybackService : MediaLibraryService() {
         // keep listening to the retired one for seeks/errors/end-of-media.
         crossfade?.listenTo(incoming)
 
-        incoming.volume = 1f
+        incoming.volume = sleepFadeMultiplier
         outgoing.stop()
         outgoing.clearMediaItems()
         outgoing.volume = 1f
@@ -8469,14 +8470,18 @@ class PlaybackService : MediaLibraryService() {
         sleepPauseTarget(mediaSession?.player, player)?.pause()
     }
 
+    /** Shared sleep timer fade multiplier (0f..1f) read by both [watchSleepTimer] and crossfade loops. */
+    @Volatile
+    private var sleepFadeMultiplier: Float = 1f
+
     private fun watchSleepTimer() {
         scope.launch {
             SleepTimer.deadline.collectLatest { deadline ->
                 if (deadline == null) return@collectLatest
                 // The player this timer turned down, if it did. Only that one
                 // is turned back up: the crossfade owns both players' volume
-                // the rest of the time, and resetting it whenever a timer is
-                // cancelled or reset would cut into a fade it is running.
+                // while smartMixInProgress is true, and resetting it mid-fade
+                // would cause an abrupt volume spike.
                 var faded: ExoPlayer? = null
                 try {
                     val fadeDurationMs = if (AppSettings.sleepTimerFadeOut.value) SleepTimer.FADE_OUT_DURATION_MS else 0L
@@ -8491,9 +8496,13 @@ class PlaybackService : MediaLibraryService() {
                         while (true) {
                             val elapsed = SystemClock.elapsedRealtime() - fadeStart
                             val remaining = (actualDuration - elapsed).coerceAtLeast(0L)
-                            player?.let {
-                                it.volume = SleepTimer.calculateFadeVolume(remaining, actualDuration, true)
-                                faded = it
+                            val multiplier = SleepTimer.calculateFadeVolume(remaining, actualDuration, true)
+                            sleepFadeMultiplier = multiplier
+                            if (!AppSettings.smartMixInProgress.value) {
+                                player?.let {
+                                    it.volume = multiplier
+                                    faded = it
+                                }
                             }
                             if (elapsed >= actualDuration) break
                             delay(100L)
@@ -8503,7 +8512,10 @@ class PlaybackService : MediaLibraryService() {
                     pauseActiveForSleep()
                     SleepTimer.cancel()
                 } finally {
-                    faded?.volume = 1f
+                    sleepFadeMultiplier = 1f
+                    if (!AppSettings.smartMixInProgress.value) {
+                        faded?.volume = 1f
+                    }
                 }
             }
         }

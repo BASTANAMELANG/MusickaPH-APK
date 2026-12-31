@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "1.2.3",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.3/MusickaPH-v1.2.3.apk",
-  "changelog": "v1.2.3: Fixed queue playback-source inheritance and stale Downloads labels, aligned offline DECODE bitrate diagnostics with available bitrate fallbacks, and added resolved duration fallback to TrackLog diagnostics.",
+  "versionCode": 26,
+  "versionName": "1.2.4",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.4/MusickaPH-v1.2.4.apk",
+  "changelog": "v1.2.4: Fixed Discord WebView white flash with dark surface loader and error-safe fallback, fixed Spotify Share Lyrics blank preview flash with opaque top gradient and video cache key, fixed Sleep Timer and crossfade volume race using a shared fade multiplier, and cleaned up tracked legacy APK and duplicate .gitignore rule.",
   "forceUpdate": false
 }

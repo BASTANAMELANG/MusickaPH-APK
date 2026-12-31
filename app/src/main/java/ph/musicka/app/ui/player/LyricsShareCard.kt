@@ -872,7 +872,7 @@ private fun drawPlayerBackdrop(
             )
             ShareBackground.SPOTIFY -> LinearGradient(
                 0f, 0f, CARD_W.toFloat(), height,
-                intArrayOf(0x601DB954.toInt(), 0xFF121212.toInt(), 0xFF060606.toInt()),
+                intArrayOf(0xFF1DB954.toInt(), 0xFF121212.toInt(), 0xFF060606.toInt()),
                 floatArrayOf(0f, 0.45f, 1f),
                 Shader.TileMode.CLAMP,
             )

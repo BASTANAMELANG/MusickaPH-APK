@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -145,16 +146,21 @@ internal fun AndroidLyricsShareSheet(
     // preview runs it on the song's own clock, so what is shared is what was
     // seen. [image] is the still card, for the frame's shape and for a PNG.
     var painter by remember(request) { mutableStateOf<LyricsCardPainter?>(null) }
+    var renderGeneration by remember(request) { mutableIntStateOf(0) }
     LaunchedEffect(request, story, showLogo, background, asVideo) {
-        image = null
-        painter = null
+        val generation = ++renderGeneration
         failed = false
         saved = false
         runCatching {
             val paint = lyricsCardPainter(context, request, story, showLogo, transparent = clip != null, cardStyle = background)
-            image = withContext(Dispatchers.Default) { paint.render(null) }
-            painter = paint
-        }.onFailure { failed = true }
+            val rendered = withContext(Dispatchers.Default) { paint.render(null) }
+            if (generation == renderGeneration) {
+                image = rendered
+                painter = paint
+            }
+        }.onFailure {
+            if (generation == renderGeneration) failed = true
+        }
     }
 
     // One export per look, reused by Save and Share alike.
@@ -162,7 +168,7 @@ internal fun AndroidLyricsShareSheet(
     var exportProgress by remember(request) { mutableStateOf<Int?>(null) }
     var exported by remember(request) { mutableStateOf<Pair<Any, File>?>(null) }
     suspend fun videoFile(): File? {
-        val look = listOf(clip, story, showLogo)
+        val look = listOf(clip, story, showLogo, background)
         exported?.takeIf { it.first == look && it.second.exists() }?.let { return it.second }
         exporting = true
         exportProgress = 0
