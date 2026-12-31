@@ -2006,9 +2006,9 @@ private fun BitChordApp(
                 )
                 val queued = song.copy(
                     radioName = current?.radioName,
-                    playbackSource = current?.playbackSource ?: queueLabel,
-                    playbackSourceType = current?.playbackSourceType ?: PlaybackSourceType.QUEUE,
-                    playbackSourceId = current?.playbackSourceId,
+                    playbackSource = song.playbackSource ?: queueLabel,
+                    playbackSourceType = song.playbackSourceType ?: PlaybackSourceType.QUEUE,
+                    playbackSourceId = song.playbackSourceId,
                 ).asQueueEntry(QueueTier.USER_QUEUE)
                 it.addMediaItem(at, queued.toMediaItem())
                 showQueueNotice(context.getString(R.string.song_added_to_queue))
@@ -2036,9 +2036,9 @@ private fun BitChordApp(
                 )
                 val queued = song.copy(
                     radioName = current?.radioName,
-                    playbackSource = current?.playbackSource ?: queueLabel,
-                    playbackSourceType = current?.playbackSourceType ?: PlaybackSourceType.QUEUE,
-                    playbackSourceId = current?.playbackSourceId,
+                    playbackSource = song.playbackSource ?: queueLabel,
+                    playbackSourceType = song.playbackSourceType ?: PlaybackSourceType.QUEUE,
+                    playbackSourceId = song.playbackSourceId,
                 ).asQueueEntry(QueueTier.USER_QUEUE)
                 it.addMediaItem(at, queued.toMediaItem())
                 showQueueNotice(context.getString(R.string.song_will_play_next))
@@ -2158,10 +2158,10 @@ private fun BitChordApp(
                         toAdd.map {
                             it.copy(
                                 radioName = current?.radioName,
-                                playbackSource = current?.playbackSource ?: queueLabel,
-                                playbackSourceType = current?.playbackSourceType
+                                playbackSource = it.playbackSource ?: queueLabel,
+                                playbackSourceType = it.playbackSourceType
                                     ?: PlaybackSourceType.QUEUE,
-                                playbackSourceId = current?.playbackSourceId,
+                                playbackSourceId = it.playbackSourceId,
                             ).asQueueEntry(QueueTier.USER_QUEUE).toMediaItem()
                         },
                     )
@@ -5152,7 +5152,12 @@ private fun BitChordApp(
                     {
                         songActions = null
                         scope.launch {
-                            val text = TrackLog.forTrack(song, NerdStats.current.value)
+                            val resolvedDurationMs = player.durationMs.takeIf { it > 0L }
+                            val text = TrackLog.forTrack(
+                                song,
+                                NerdStats.current.value,
+                                durationMs = resolvedDurationMs,
+                            )
                             clipboard.setText(AnnotatedString(text))
                             // The line count, not just "copied": it is the
                             // one thing the system's own paste confirmation

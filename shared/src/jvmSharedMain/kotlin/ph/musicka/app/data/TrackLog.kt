@@ -239,7 +239,11 @@ object TrackLog {
      * track nothing was ever filed against — one served whole from the disk
      * cache, or the track a cold start resumes on.
      */
-    suspend fun forTrack(song: Song, stats: NerdStats.Snapshot?): String = withContext(Dispatchers.Default) {
+    suspend fun forTrack(
+        song: Song,
+        stats: NerdStats.Snapshot?,
+        durationMs: Long? = null,
+    ): String = withContext(Dispatchers.Default) {
         val held = synchronized(lines) { lines.toList() }
         val from = listOfNotNull(
             held.firstOrNull { it.track == song.videoId }?.at,
@@ -247,7 +251,7 @@ object TrackLog {
         ).minOrNull()
         val since = held.filter { from == null || it.at >= from }
         val window = since.filter { it.track == null || it.track == song.videoId }
-        header(song, stats, from, window.size, since.size - window.size) + "\n" +
+        header(song, stats, from, window.size, since.size - window.size, durationMs) + "\n" +
             window.joinToString("\n") { "${CLOCK.format(Date(it.at))} ${it.level} ${it.text}" } +
             "\n"
     }
@@ -269,9 +273,18 @@ object TrackLog {
         from: Long?,
         count: Int,
         elsewhere: Int,
+        durationMs: Long? = null,
     ) = buildString {
+        val displayDuration = song.durationText?.takeIf { it.isNotBlank() }
+            ?: durationMs?.takeIf { it > 0L }?.let { ms ->
+                val totalSeconds = ms / 1000L
+                val minutes = totalSeconds / 60L
+                val seconds = totalSeconds % 60L
+                "%d:%02d".format(Locale.ROOT, minutes, seconds)
+            }
+            ?: "?"
         appendLine("MusickaPH log — ${song.title} — ${song.artist}")
-        appendLine("id=${song.videoId} duration=${song.durationText ?: "?"} album=${song.albumName ?: "?"}")
+        appendLine("id=${song.videoId} duration=$displayDuration album=${song.albumName ?: "?"}")
         appendLine("playing: ${stats.describe()}")
         stats?.sourceName?.takeIf { it.isNotBlank() }?.let { appendLine("source=$it") }
         sourcesLine()?.let(::appendLine)

@@ -1640,8 +1640,14 @@ class PlaybackService : MediaLibraryService() {
             val measured = format.measure()
             val khz = measured.sampleRateHz
                 ?.let { "%.1fkHz".format(Locale.ROOT, it / 1000.0) } ?: "?kHz"
-            val kbps = format.bitrate.takeIf { it > 0 }
-                ?.let { "${it / 1000}kbps" } ?: "bitrate n/a"
+            val rawBitrate = format.averageBitrate.takeIf { it > 0 }
+                ?: format.bitrate.takeIf { it > 0 }
+            val kbps = when {
+                rawBitrate != null -> "${rawBitrate / 1000}kbps"
+                audioFormatFor != null && localBitrateCache.containsKey(audioFormatFor) ->
+                    "${localBitrateCache[audioFormatFor]}kbps"
+                else -> "bitrate n/a (pending)"
+            }
             val depth = measured.bitDepth?.let { "${it}-bit" } ?: "?-bit"
             val channels = measured.channels?.let { "${it}ch" } ?: "?ch"
             TrackLog.i(
