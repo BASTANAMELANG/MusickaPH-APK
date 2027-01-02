@@ -106,6 +106,8 @@ android {
         // TV has no addons; AddonAuth only reaches the compiler through the
         // shared phone sources, so it gets no server.
         buildConfigField("String", "ADDON_AUTH_URL", "\"\"")
+        // Shared phone sources include GoogleOneTapAuth; TV uses WebView sign-in.
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
         // The TV APKs share a GitHub release with the phone ones and are told
         // apart by name (BitChordTV-v1.8.apk, BitChordTV-v1.8_x86_64.apk), so
         // the updater installs the TV app here, never the phone app. See
@@ -336,6 +338,10 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     // The app's shared sources include Spotify's WebView sign-in, which needs it.
     implementation("androidx.webkit:webkit:1.14.0")
+    // Shared phone sources include GoogleOneTapAuth / Credential Manager.
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     // ---- Android TV (Compose for TV) ----
