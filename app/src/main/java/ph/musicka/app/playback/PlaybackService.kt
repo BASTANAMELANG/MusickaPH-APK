@@ -9741,6 +9741,8 @@ class PlaybackService : MediaLibraryService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
         mediaSession
 
+    private var queueFlushedOnTaskRemoved = false
+
     /**
      * Called by Android when the user swipes this app's task away from the
      * recent apps screen.
@@ -9753,6 +9755,12 @@ class PlaybackService : MediaLibraryService() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         if (AppSettings.stopOnTaskRemoved.value) {
+            // Capture the active queue, index, and position synchronously
+            // before stop() resets currentPosition to 0L or the process exits.
+            player?.let {
+                saveQueueSnapshotImmediately(it)
+                queueFlushedOnTaskRemoved = true
+            }
             crossfade?.cancelAutoMixVisual()
             // A receiver left playing with nothing on the phone to drive it
             // would run out its few queued tracks and stop on its own anyway;
@@ -9786,9 +9794,11 @@ class PlaybackService : MediaLibraryService() {
         audioManager?.unregisterAudioDeviceCallback(outputDeviceCallback)
         partySync?.stop()
         partySync = null
-        player?.let {
-            saveQueueSnapshot(it)
-            savePlaybackState(it)
+        if (!queueFlushedOnTaskRemoved) {
+            player?.let {
+                saveQueueSnapshot(it)
+                savePlaybackState(it)
+            }
         }
         // And to leave the widgets showing a play button. Nothing else reports a
         // swipe-away, so a widget left on the home screen would sit there with a

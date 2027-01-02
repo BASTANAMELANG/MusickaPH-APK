@@ -1,7 +1,7 @@
 {
-  "versionCode": 27,
-  "versionName": "1.2.5",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.5/MusickaPH-v1.2.5.apk",
-  "changelog": "v1.2.5: Made the Now Playing audio quality/codec pill tappable to open the Audio Pipeline details dialog, synced Android TV module version with the main app release version, and added automated devRelease Preview APK builds (arm64-v8a, armeabi-v7a, universal) to GitHub Actions CI.",
+  "versionCode": 28,
+  "versionName": "1.2.6",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.6/MusickaPH-v1.2.6.apk",
+  "changelog": "v1.2.6: Fixed persistent queue and playback timestamp loss when swiping the app away (onTaskRemoved synchronous flush) and prevented onDestroy() from overwriting the saved track position with 0L after stop().",
   "forceUpdate": false
 }
