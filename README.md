@@ -27,10 +27,27 @@
 - **Location-Based Home Feed:** Automatically surfaces PH/OPM top songs, trending tracks, and hits (with region override in Settings).
 - **Auto-Updater:** Built-in update checker powered by GitHub Releases.
 
+## Downloads
+
+| Variant | Build | Package Name | App Name |
+| --- | --- | --- | --- |
+| Phone Release | `prodRelease` | `ph.musicka.app` | MusickaPH |
+| Phone Preview | `devRelease` | `ph.musicka.app.dev` | MusickaPH Dev |
+| Android TV Release | `prodRelease` | `ph.musicka.app.tv` | MusickaPH TV |
+| Android TV Preview | `devRelease` | `ph.musicka.app.dev.tv` | MusickaPH TV Dev |
+
+Preview (`devRelease`) builds use a separate package name so they can be installed side by side with the regular release (`prodRelease`) build.
+
+### Which APK should I download?
+
+- **`arm64-v8a`** (`MusickaPH-vX.X.X_arm64-v8a.apk`) — Recommended for most modern Android phones (smaller download size).
+- **`armeabi-v7a`** (`MusickaPH-vX.X.X_armeabi-v7a.apk`) — For older 32-bit Android devices.
+- **`universal`** (`MusickaPH-vX.X.X.apk`) — Works on all supported ABIs if you are unsure which architecture your device uses.
+
 ## Installation
 
 1. Go to the [Latest Release](https://github.com/BASTANAMELANG/MusickaPH-APK/releases/latest) page.
-2. Download `MusickaPH-vX.X.X.apk`.
+2. Download the matching APK (`_arm64-v8a`, `_armeabi-v7a`, or universal `MusickaPH-vX.X.X.apk`).
 3. Install the APK on your Android device (enable *Install from unknown sources* if prompted).
 4. Future updates will notify you directly inside the app.
 

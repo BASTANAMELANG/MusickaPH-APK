@@ -601,12 +601,23 @@ tasks.matching { it.name == "assembleProdRelease" }.configureEach {
     doLast {
         val rootDir = rootProject.projectDir
         val apkDir = layout.buildDirectory.dir("outputs/apk/prod/release").get().asFile
-        val universalApk = apkDir.resolve("app-prod-universal-release.apk").takeIf { it.exists() }
-            ?: apkDir.listFiles()?.firstOrNull { it.isFile && it.name.endsWith(".apk") }
-        if (universalApk != null) {
-            val verName = (rootProject.extra["bitchordVersionName"] as? String) ?: "1.1.2"
-            val targetName = "MusickaPH-v$verName.apk"
-            universalApk.copyTo(rootDir.resolve(targetName), overwrite = true)
+        val verName = (rootProject.extra["bitchordVersionName"] as? String) ?: "1.1.2"
+        val copies = listOf(
+            "app-prod-universal-release.apk" to "MusickaPH-v$verName.apk",
+            "app-prod-arm64-v8a-release.apk" to "MusickaPH-v${verName}_arm64-v8a.apk",
+            "app-prod-armeabi-v7a-release.apk" to "MusickaPH-v${verName}_armeabi-v7a.apk",
+        )
+        var copiedAny = false
+        for ((srcName, destName) in copies) {
+            val src = apkDir.resolve(srcName)
+            if (src.exists()) {
+                src.copyTo(rootDir.resolve(destName), overwrite = true)
+                copiedAny = true
+            }
+        }
+        if (!copiedAny) {
+            val fallback = apkDir.listFiles()?.firstOrNull { it.isFile && it.name.endsWith(".apk") }
+            fallback?.copyTo(rootDir.resolve("MusickaPH-v$verName.apk"), overwrite = true)
         }
     }
 }

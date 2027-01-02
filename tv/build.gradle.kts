@@ -159,11 +159,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "ph.musicka.app.dev.tv"
-            resValue("string", "app_name", "BitChord TV")
+            resValue("string", "app_name", "MusickaPH TV Dev")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "BitChord TV")
+            resValue("string", "app_name", "MusickaPH TV")
         }
     }
 
