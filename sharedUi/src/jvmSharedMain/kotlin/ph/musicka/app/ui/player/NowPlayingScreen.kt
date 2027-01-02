@@ -4573,6 +4573,7 @@ fun NowPlayingScreen(
                                             AudioPill(
                                                 song = song,
                                                 stats = nerdStats,
+                                                onClick = { showAudioPipeline = true },
                                                 modifier = Modifier.weight(1f, fill = false),
                                             )
                                             NowPlayingQuickChips()
@@ -5111,6 +5112,7 @@ fun AudioPill(
     song: Song?,
     stats: NerdStats.Snapshot?,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     val codec = stats?.mimeType?.let { NerdStats.codecLabel(it) }
         ?: song?.downloadFormat?.takeIf { it.isNotBlank() }
@@ -5139,6 +5141,7 @@ fun AudioPill(
             .clip(CircleShape)
             .background(Color(0xFF000000).copy(alpha = 0.65f))
             .border(0.5.dp, Color.White.copy(alpha = 0.20f), CircleShape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 10.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "1.2.4",
-  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.4/MusickaPH-v1.2.4.apk",
-  "changelog": "v1.2.4: Fixed Discord WebView white flash with dark surface loader and error-safe fallback, fixed Spotify Share Lyrics blank preview flash with opaque top gradient and video cache key, fixed Sleep Timer and crossfade volume race using a shared fade multiplier, and cleaned up tracked legacy APK and duplicate .gitignore rule.",
+  "versionCode": 27,
+  "versionName": "1.2.5",
+  "downloadUrl": "https://github.com/BASTANAMELANG/MusickaPH-APK/releases/download/v1.2.5/MusickaPH-v1.2.5.apk",
+  "changelog": "v1.2.5: Made the Now Playing audio quality/codec pill tappable to open the Audio Pipeline details dialog, synced Android TV module version with the main app release version, and added automated devRelease Preview APK builds (arm64-v8a, armeabi-v7a, universal) to GitHub Actions CI.",
   "forceUpdate": false
 }
